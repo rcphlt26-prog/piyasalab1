@@ -9,7 +9,7 @@ const list = "app-text-secondary mt-3 list-disc space-y-2 pl-5 text-sm leading-7
 export function MarketGuideText() {
   return (
     <article className={wrapper} aria-labelledby="market-guide-title">
-      <h2 id="market-guide-title" className={h2}>Canlı Piyasa Verileri Nasıl Okunur?</h2>
+      <h2 id="market-guide-title" className={h2}>Piyasa Verileri Nasıl Okunur?</h2>
       <p className={p}>Piyasa ekranı; Borsa İstanbul endekslerini ve paylarını, döviz çiftlerini, kıymetli madenleri ve kripto varlıkları tek yerde izlemeye yardımcı olur. Bir fiyatı değerlendirirken yalnızca son değere bakmak yerine varlığın para birimini, ölçü birimini, fiyatın hangi saatte güncellendiğini ve günlük değişimin hangi kapanışa göre hesaplandığını kontrol edin. TL ile dolar cinsinden fiyatlar doğrudan kıyaslanamaz; aynı şekilde ons, gram, endeks puanı ve hisse lotu farklı büyüklükleri temsil eder. Ekrandaki etiketler bu ayrımı görünür kılmayı amaçlar.</p>
       <h3 className={h3}>Fiyat, değişim ve kaynak bilgisi</h3>
       <p className={p}>Günlük yüzde değişim, seçilen veri kaynağının son fiyatı ile referans aldığı önceki kapanış arasındaki farkı gösterir. Bu oran, yatırımcının gerçekleşmiş getirisiyle aynı şey değildir: işlem zamanı, alış maliyeti, komisyon, vergi ve temettü gibi unsurlar kişisel sonucu değiştirir. Veri sağlayıcıların piyasa saatleri, sembol eşleştirmeleri ve güncelleme aralıkları farklı olabilir. Piyasa kapalıyken görünen son fiyat, yeni bir işlem fiyatı olarak yorumlanmamalıdır. Gecikmeli, eksik veya geçici olarak ulaşılmayan veriler bulunabilir; önemli işlemler öncesinde aracı kurumunuzun ekranını ve borsanın resmi duyurularını kontrol edin.</p>

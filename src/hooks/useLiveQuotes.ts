@@ -11,6 +11,7 @@ export type LiveQuote = {
   changePct: number;
   source: string;
   timestamp: string;
+  observation?: "quote" | "daily-close";
   direction?: "up" | "down";
 };
 

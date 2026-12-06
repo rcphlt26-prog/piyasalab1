@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
-import Parser from "rss-parser";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { getKapFallback } from "@/data/kapFeedData";
 
 type KapItem = {
   id: string;
@@ -11,7 +9,7 @@ type KapItem = {
   related_symbols: string[];
   category: string | null;
   publish_date: string;
-  source: "kap.org.tr" | "google-news-rss" | "supabase" | "cache";
+  source: "kap.org.tr" | "supabase";
 };
 
 const KAP_HEADERS = {
@@ -19,6 +17,7 @@ const KAP_HEADERS = {
   "User-Agent": "Mozilla/5.0 (compatible; VeriAkisBot/1.0)",
   Referer: "https://www.kap.org.tr/",
 };
+const MAX_KAP_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 
 function dedupeAndSort(data: KapItem[], limit: number) {
   return data
@@ -32,37 +31,42 @@ function dedupeAndSort(data: KapItem[], limit: number) {
     .slice(0, limit);
 }
 
-function toIsoDate(value: unknown) {
-  if (typeof value !== "string" && typeof value !== "number") return new Date().toISOString();
+function toIsoDate(value: unknown): string | null {
+  if (typeof value !== "string" && typeof value !== "number") return null;
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return new Date().toISOString();
+  if (Number.isNaN(date.getTime())) return null;
   return date.toISOString();
 }
 
 function normalizeKapPayload(payload: unknown, symbols: string[], limit: number): KapItem[] {
+  const value = payload as { data?: unknown[]; items?: unknown[] };
   const list = Array.isArray(payload)
     ? payload
-    : Array.isArray((payload as { data?: unknown[] })?.data)
-      ? (payload as { data: unknown[] }).data
-      : Array.isArray((payload as { items?: unknown[] })?.items)
-        ? (payload as { items: unknown[] }).items
+    : Array.isArray(value?.data)
+      ? value.data
+      : Array.isArray(value?.items)
+        ? value.items
         : [];
+  const cutoff = Date.now() - MAX_KAP_AGE_MS;
+  const now = Date.now();
 
   const normalized = list.reduce<KapItem[]>((acc, raw) => {
+    if (!raw || typeof raw !== "object") return acc;
     const item = raw as Record<string, unknown>;
     const code = String(item.companyCode ?? item.stockCode ?? item.symbol ?? item.ticker ?? "").trim().toUpperCase();
-
-    if (symbols.length && code && !symbols.includes(code)) return acc;
+    if (!code || !symbols.includes(code)) return acc;
 
     const disclosureId = String(item.disclosureIndex ?? item.id ?? item.oid ?? item.uuid ?? "").trim();
-    const title = String(item.title ?? item.headline ?? item.subject ?? "KAP bildirimi").trim();
-    if (!title) return acc;
-
+    const title = String(item.title ?? item.headline ?? item.subject ?? "").trim();
     const publishDate = toIsoDate(item.publishDate ?? item.date ?? item.createdAt ?? item.createdDate);
-    const kapUrl = String(item.url ?? item.disclosureUrl ?? "").trim() || (disclosureId ? `https://www.kap.org.tr/tr/Bildirim/${disclosureId}` : "https://www.kap.org.tr/tr/bildirim-sorgu");
+    if (!title || !publishDate) return acc;
+    const publishedAt = Date.parse(publishDate);
+    if (publishedAt < cutoff || publishedAt > now) return acc;
 
+    const kapUrl = String(item.url ?? item.disclosureUrl ?? "").trim()
+      || (disclosureId ? `https://www.kap.org.tr/tr/Bildirim/${disclosureId}` : "https://www.kap.org.tr/tr/bildirim-sorgu");
     acc.push({
-      id: disclosureId || `${code || "GEN"}-${title}-${publishDate}`,
+      id: disclosureId || `${code}-${title}-${publishDate}`,
       title,
       summary: typeof item.summary === "string"
         ? item.summary
@@ -70,7 +74,7 @@ function normalizeKapPayload(payload: unknown, symbols: string[], limit: number)
           ? item.description
           : null,
       kap_url: kapUrl,
-      related_symbols: code ? [code] : symbols,
+      related_symbols: [code],
       category: typeof item.category === "string"
         ? item.category
         : typeof item.disclosureClass === "string"
@@ -79,7 +83,6 @@ function normalizeKapPayload(payload: unknown, symbols: string[], limit: number)
       publish_date: publishDate,
       source: "kap.org.tr",
     });
-
     return acc;
   }, []);
 
@@ -103,62 +106,16 @@ async function fetchKapOrgDisclosures(symbols: string[], limit: number) {
         cache: "no-store",
         signal: AbortSignal.timeout(6000),
       });
-
       if (!response.ok) continue;
 
-      const payload = await response.json();
-      const normalized = normalizeKapPayload(payload, symbols, limit);
+      const normalized = normalizeKapPayload(await response.json(), symbols, limit);
       if (normalized.length) return normalized;
     } catch {
-      // bir sonraki endpoint denenecek
+      // Try the next official endpoint when this one is unavailable.
     }
   }
 
   return null;
-}
-
-async function fetchKapGoogleNews(symbols: string[], limit: number) {
-  try {
-    const parser = new Parser();
-    const query = encodeURIComponent(`KAP ${symbols.join(" ")} BIST duyuru`);
-    const url = `https://news.google.com/rss/search?q=${query}&hl=tr&gl=TR&ceid=TR:tr`;
-    const response = await fetch(url, {
-      cache: "no-store",
-      headers: {
-        Accept: "application/rss+xml, application/xml, text/xml",
-        "User-Agent": "Mozilla/5.0 (compatible; VeriAkisKapBot/1.0)",
-      },
-      signal: AbortSignal.timeout(7000),
-    });
-    if (!response.ok) return null;
-
-    const feed = await parser.parseString(await response.text());
-
-    const items: KapItem[] = (feed.items ?? [])
-      .slice(0, limit)
-      .map((item, index) => {
-        const title = (item.title ?? "KAP duyurusu").trim();
-        const link = item.link?.trim() || "https://www.kap.org.tr/tr/bildirim-sorgu";
-        const date = toIsoDate(item.isoDate ?? item.pubDate);
-        const upperTitle = title.toUpperCase();
-        const related = symbols.filter((symbol) => upperTitle.includes(symbol));
-
-        return {
-          id: `google-kap-${index}-${Buffer.from(`${title}-${link}`).toString("base64url").slice(0, 16)}`,
-          title,
-          summary: "Canlı haber akışından derlendi. Ayrıntı için kaynağı açın.",
-          kap_url: link,
-          related_symbols: related.length ? related : symbols,
-          category: "KAP",
-          publish_date: date,
-          source: "google-news-rss",
-        };
-      });
-
-    return dedupeAndSort(items, limit);
-  } catch {
-    return null;
-  }
 }
 
 export async function GET(request: Request) {
@@ -167,13 +124,11 @@ export async function GET(request: Request) {
     .split(",")
     .map((symbol) => symbol.trim().toUpperCase())
     .filter(Boolean)));
-
   if (!symbols.length) {
     return NextResponse.json({ data: [], error: "symbol veya symbols gerekli." }, { status: 400 });
   }
 
   const limit = symbols.length === 1 ? 20 : 120;
-
   const kapOrgData = await fetchKapOrgDisclosures(symbols, limit);
   if (kapOrgData?.length) {
     return NextResponse.json(
@@ -182,48 +137,25 @@ export async function GET(request: Request) {
     );
   }
 
-  const googleKapData = await fetchKapGoogleNews(symbols, limit);
-  if (googleKapData?.length) {
-    return NextResponse.json(
-      { data: googleKapData },
-      { headers: { "Cache-Control": "no-store, no-cache, max-age=0" } },
-    );
-  }
-
-  const fallback = getKapFallback(symbols, limit).map((item) => ({
-    id: item.id,
-    title: item.title,
-    summary: item.summary,
-    kap_url: item.kapUrl,
-    related_symbols: [item.symbol],
-    category: item.category,
-    publish_date: item.publishDate,
-    source: "cache" as const,
-  }));
-
   const supabase = await getSupabaseServerClient();
   if (!supabase) {
-    return NextResponse.json(
-      { data: fallback },
-      { headers: { "Cache-Control": "private, max-age=300, stale-while-revalidate=600" } },
-    );
+    return NextResponse.json({ data: [], error: "KAP verisi şu anda alınamıyor." }, { status: 503 });
   }
 
   let query = supabase
     .from("kap_notifications")
     .select("id, title, summary, kap_url, related_symbols, category, publish_date")
+    .gte("publish_date", new Date(Date.now() - MAX_KAP_AGE_MS).toISOString())
+    .lte("publish_date", new Date().toISOString())
     .order("publish_date", { ascending: false });
-
   query = symbols.length === 1
     ? query.contains("related_symbols", symbols)
     : query.overlaps("related_symbols", symbols);
 
   const { data, error } = await query.limit(limit);
   if (error) {
-    return NextResponse.json(
-      { data: fallback },
-      { headers: { "Cache-Control": "private, max-age=300, stale-while-revalidate=600" } },
-    );
+    console.error("KAP verisi alınamadı.", error);
+    return NextResponse.json({ data: [], error: "KAP verisi şu anda alınamıyor." }, { status: 503 });
   }
 
   const supabaseData: KapItem[] = (data ?? []).map((item) => ({
@@ -236,11 +168,13 @@ export async function GET(request: Request) {
     publish_date: item.publish_date,
     source: "supabase",
   }));
-
-  const merged = dedupeAndSort([...supabaseData, ...fallback], limit);
+  const recentData = supabaseData.filter((item) => {
+    const date = Date.parse(item.publish_date);
+    return Number.isFinite(date) && date <= Date.now() && date >= Date.now() - MAX_KAP_AGE_MS;
+  });
 
   return NextResponse.json(
-    { data: merged },
+    { data: dedupeAndSort(recentData, limit) },
     { headers: { "Cache-Control": "private, max-age=120, stale-while-revalidate=300" } },
   );
 }

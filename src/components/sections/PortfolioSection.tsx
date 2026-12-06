@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { startTransition, useEffect, useMemo, useState } from "react";
 import { BriefcaseBusiness, Check, Plus, RefreshCw, Search, Trash2, X } from "lucide-react";
 import { useLiveQuotes } from "@/hooks/useLiveQuotes";
-import { scorecardData } from "@/data/scorecardData";
 import { getMarketPriceMeta, marketSymbolByCode, marketSymbols } from "@/data/marketSymbols";
 
 const AllocationChart = dynamic(() => import("@/components/ClientCharts").then((module) => module.AllocationChart), { ssr: false });
@@ -51,6 +50,16 @@ function valueAt(series: HistoryPoint[] | undefined, date: string) {
   return result || series[0].value;
 }
 
+function valueAtOrNull(series: HistoryPoint[] | undefined, date: string) {
+  if (!series?.length) return null;
+  let result: number | null = null;
+  for (const point of series) {
+    if (point.time > date) break;
+    result = point.value;
+  }
+  return result !== null && result > 0 ? result : null;
+}
+
 export function PortfolioSection() {
   const { quotes } = useLiveQuotes();
   const [portfolios, setPortfolios] = useState<Portfolio[]>([]);
@@ -65,7 +74,6 @@ export function PortfolioSection() {
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [type, setType] = useState<"BUY" | "SELL">("BUY");
-  const [nowMs] = useState(() => Date.now());
 
   async function load() {
     setLoading(true);
@@ -164,36 +172,39 @@ export function PortfolioSection() {
   const holdingRows = useMemo(() => holdings.map((holding) => {
     const quote = quoteMap.get(holding.symbol);
     const meta = getMarketPriceMeta(marketSymbolByCode.get(holding.symbol));
-    const currentPrice = quote?.price ?? holding.cost / holding.quantity;
+    const currentPrice = quote && quote.price > 0 ? quote.price : null;
     const rate = meta.currency === "USD" ? exchangeRates.USD : 1;
-    const marketValue = convertValueToTry(currentPrice * holding.quantity, meta.currency, exchangeRates.USD);
+    const marketValue = currentPrice === null ? null : convertValueToTry(currentPrice * holding.quantity, meta.currency, exchangeRates.USD);
     const costTry = costBySymbol.get(holding.symbol) ?? convertValueToTry(holding.cost, meta.currency, exchangeRates.USD);
-    return { ...holding, quote, meta, currentPrice, currentPriceTry: currentPrice * rate, marketValue, costTry, pnl: marketValue - costTry };
+    return { ...holding, quote, meta, currentPrice, currentPriceTry: currentPrice === null ? null : currentPrice * rate, marketValue, costTry, pnl: marketValue === null ? null : marketValue - costTry };
   }), [holdings, quoteMap, exchangeRates.USD, costBySymbol]);
   const invested = holdingRows.reduce((sum, row) => sum + row.costTry, 0);
-  const marketValue = holdingRows.reduce((sum, row) => sum + row.marketValue, 0);
-  const dividendIncome = transactions.reduce((sum, transaction) => {
-    if (transaction.type !== "BUY" || transaction.asset_type !== "STOCK") return sum;
-    const yieldRate = scorecardData[transaction.symbol]?.dividendYield ?? 0;
-    const elapsedYears = Math.max(0, (nowMs - new Date(transaction.transaction_date).getTime()) / (365.25 * 24 * 60 * 60 * 1000));
-    const meta = getMarketPriceMeta(marketSymbolByCode.get(transaction.symbol));
-    const rate = meta.currency === "USD" ? exchangeRates.USD : 1;
-    return sum + transaction.buy_price * transaction.quantity * rate * (yieldRate / 100) * elapsedYears;
-  }, 0);
-  const totalValue = marketValue + dividendIncome;
-  const pnl = totalValue - invested;
-  const pnlPct = invested ? (pnl / invested) * 100 : 0;
-  const dailyPnl = holdingRows.reduce((sum, row) => sum + row.marketValue * ((row.quote?.changePct ?? 0) / 100), 0);
-  const monthlyPnl = holdingRows.reduce((sum, row) => {
+  const marketValue = holdingRows.length > 0 && holdingRows.every((row) => row.marketValue !== null)
+    ? holdingRows.reduce((sum, row) => sum + (row.marketValue ?? 0), 0)
+    : null;
+  const totalValue = marketValue;
+  const pnl = totalValue === null ? null : totalValue - invested;
+  const pnlPct = pnl === null || !invested ? null : (pnl / invested) * 100;
+  const dailyChanges = holdingRows.map((row) => row.marketValue !== null && row.quote
+    ? row.marketValue * (row.quote.changePct / 100)
+    : null);
+  const dailyPnl = dailyChanges.length > 0 && dailyChanges.every((value) => value !== null)
+    ? dailyChanges.reduce<number>((sum, value) => sum + (value ?? 0), 0)
+    : null;
+  const monthlyChanges = holdingRows.map((row) => {
     const monthAgo = new Date();
     monthAgo.setDate(monthAgo.getDate() - 30);
     const date = monthAgo.toISOString().slice(0, 10);
-    const oldPrice = valueAt(history[row.symbol], date);
-    const oldFx = row.meta.currency === "USD" ? valueAt(history.USDTRY, date) || exchangeRates.USD : 1;
-    return sum + (oldPrice ? row.marketValue - oldPrice * row.quantity * oldFx : 0);
-  }, 0);
+    const oldPrice = valueAtOrNull(history[row.symbol], date);
+    const oldFx = row.meta.currency === "USD" ? valueAtOrNull(history.USDTRY, date) : 1;
+    if (row.marketValue === null || oldPrice === null || oldFx === null) return null;
+    return row.marketValue - oldPrice * row.quantity * oldFx;
+  });
+  const monthlyPnl = monthlyChanges.length > 0 && monthlyChanges.every((value) => value !== null)
+    ? monthlyChanges.reduce<number>((sum, value) => sum + (value ?? 0), 0)
+    : null;
 
-  const allocation = holdingRows.map((row) => ({ ad: row.symbol, oran: marketValue ? (row.marketValue / marketValue) * 100 : 0 }));
+  const allocation = marketValue === null ? [] : holdingRows.map((row) => ({ ad: row.symbol, oran: row.marketValue === null ? 0 : (row.marketValue / marketValue) * 100 }));
   const comparisonData = useMemo(() => {
     const dates = Array.from(new Set(Object.values(history).flatMap((series) => series.map((point) => point.time)))).sort();
     if (!dates.length) return [];
@@ -266,7 +277,7 @@ export function PortfolioSection() {
   return (
     <section className="section-card fade-in">
       <div className="mb-5 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3"><span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white"><BriefcaseBusiness className="h-5 w-5" /></span><div><p className="app-muted text-xs font-semibold uppercase tracking-wide">Kişisel Finans Merkezi</p><h1 className="app-text text-2xl font-bold">Portföyüm</h1><p className="app-text-secondary mt-1 text-sm">Anlık değerini, risk dağılımını ve piyasa kıyasını tek ekranda izle.</p></div></div>
+        <div className="flex items-center gap-3"><span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white"><BriefcaseBusiness className="h-5 w-5" /></span><div><p className="app-muted text-xs font-semibold uppercase tracking-wide">Kişisel Finans Merkezi</p><h1 className="app-text text-2xl font-bold">Portföyüm</h1><p className="app-text-secondary mt-1 text-sm">Gecikmeli piyasa değerini, risk dağılımını ve piyasa kıyasını tek ekranda izle.</p></div></div>
         <button type="button" onClick={() => void load()} className="app-border app-text-secondary rounded-lg border p-2" title="Yenile"><RefreshCw className="h-4 w-4" /></button>
       </div>
 
@@ -278,12 +289,11 @@ export function PortfolioSection() {
           </select>
         </label>
       </div>
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Güncel değer</p><p className="app-text text-xl font-bold">{formatDisplayMoney(totalValue)}</p><p className="app-muted text-[10px]">Temettü dahil tahmini</p></div>
-        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Toplam kâr / zarar</p><p className={`text-xl font-bold ${pnl >= 0 ? "text-bull" : "text-bear"}`}>{formatDisplayMoney(pnl)}</p><p className={`text-xs ${pnlPct >= 0 ? "text-bull" : "text-bear"}`}>{formatPercent(pnlPct)}</p></div>
-        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Günlük performans</p><p className={`text-xl font-bold ${dailyPnl >= 0 ? "text-bull" : "text-bear"}`}>{formatDisplayMoney(dailyPnl)}</p></div>
-        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Son 30 gün</p><p className={`text-xl font-bold ${monthlyPnl >= 0 ? "text-bull" : "text-bear"}`}>{formatDisplayMoney(monthlyPnl)}</p></div>
-        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Birikmiş temettü</p><p className="text-xl font-bold text-gold">{formatDisplayMoney(dividendIncome)}</p></div>
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Güncel değer</p><p className="app-text text-xl font-bold">{totalValue === null ? "—" : formatDisplayMoney(totalValue)}</p></div>
+        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Toplam kâr / zarar</p><p className={`text-xl font-bold ${pnl === null ? "app-text" : pnl >= 0 ? "text-bull" : "text-bear"}`}>{pnl === null ? "—" : formatDisplayMoney(pnl)}</p><p className={`text-xs ${pnlPct === null ? "app-muted" : pnlPct >= 0 ? "text-bull" : "text-bear"}`}>{pnlPct === null ? "—" : formatPercent(pnlPct)}</p></div>
+        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Günlük performans</p><p className={`text-xl font-bold ${dailyPnl === null ? "app-text" : dailyPnl >= 0 ? "text-bull" : "text-bear"}`}>{dailyPnl === null ? "—" : formatDisplayMoney(dailyPnl)}</p></div>
+        <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Son 30 gün</p><p className={`text-xl font-bold ${monthlyPnl === null ? "app-text" : monthlyPnl >= 0 ? "text-bull" : "text-bear"}`}>{monthlyPnl === null ? "—" : formatDisplayMoney(monthlyPnl)}</p></div>
         <div className="app-surface-2 app-border rounded-xl border p-3"><p className="app-muted text-xs">Pozisyon</p><p className="app-text text-xl font-bold">{holdingRows.length}</p></div>
       </div>
 
@@ -320,7 +330,7 @@ export function PortfolioSection() {
                   return <button key={item.code} type="button" role="option" aria-selected={symbol === item.code} onClick={() => { selectAsset(item.code); setAssetSearch(""); setAssetSearchOpen(false); }} className="app-text hover:app-surface-2 flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left">
                     <span className="app-surface-2 app-border flex h-9 w-12 shrink-0 items-center justify-center rounded-md border text-[10px] font-bold">{item.code.slice(0, 5)}</span>
                     <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{item.label}</span><span className="app-muted block text-[11px]">{item.code} · {meta.unitLabel} · {meta.currencyLabel}</span></span>
-                    <span className="text-right"><span className="app-text block text-xs font-semibold">{quote ? `${formatMoney(quote.price)} ${meta.currencyLabel}` : "Fiyat bekleniyor"}</span>{symbol === item.code ? <Check className="ml-auto mt-0.5 h-3.5 w-3.5 text-bull" /> : null}</span>
+                    <span className="text-right"><span className="app-text block text-xs font-semibold">{quote ? `${formatMoney(quote.price)} ${meta.currencyLabel}` : "Piyasa verisi alınamadı"}</span>{symbol === item.code ? <Check className="ml-auto mt-0.5 h-3.5 w-3.5 text-bull" /> : null}</span>
                   </button>;
                 }) : <p className="app-muted px-2 py-4 text-center text-sm">Bu aramayla eşleşen varlık bulunamadı.</p>}
               </div>
@@ -340,7 +350,7 @@ export function PortfolioSection() {
             <button type="submit" disabled={!symbol || !price || !quantity} className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)] px-3 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"><Plus className="h-4 w-4" /> Ekle</button>
           </div>
         </div>
-        {symbol ? <p className="app-muted mt-3 text-xs">Seçili: <span className="app-text font-semibold">{symbol}</span> · Canlı fiyat varsa alış fiyatı otomatik doldurulur. Portföy toplamı seçtiğiniz gösterim para biriminde hesaplanır.</p> : <p className="app-muted mt-3 text-xs">Arama kutusunda sembolü veya varlık adını arayın; fiyatı bulunan varlıklar otomatik fiyatla gelir.</p>}
+        {symbol ? <p className="app-muted mt-3 text-xs">Seçili: <span className="app-text font-semibold">{symbol}</span> · Fiyat verisi varsa alış fiyatı otomatik doldurulur. Portföy toplamı seçtiğiniz gösterim para biriminde hesaplanır.</p> : <p className="app-muted mt-3 text-xs">Arama kutusunda sembolü veya varlık adını arayın; fiyatı bulunan varlıklar otomatik fiyatla gelir.</p>}
       </form>
 
       {loading ? <p className="app-muted py-8 text-center text-sm">Portföy yükleniyor...</p> : null}
@@ -349,7 +359,7 @@ export function PortfolioSection() {
 
       {!loading && !message && holdingRows.length > 0 ? <>
         <div className="mb-4 grid gap-4 lg:grid-cols-[1fr_320px]"><div className="app-surface-2 app-border rounded-xl border p-4"><div className="mb-2 flex items-center justify-between"><h2 className="app-text text-sm font-semibold">Portföyüm vs piyasa</h2><span className="app-muted text-xs">Başlangıç = 100</span></div><PortfolioComparisonChart data={comparisonData} /></div><div className="app-surface-2 app-border rounded-xl border p-4"><h2 className="app-text text-sm font-semibold">Varlık dağılımı</h2><AllocationChart data={allocation} /></div></div>
-        <div className="app-surface-2 app-border overflow-x-auto rounded-xl border"><table className="w-full text-left text-sm"><thead className="app-muted border-b text-xs"><tr><th className="px-3 py-2">Varlık</th><th className="px-3 py-2">Miktar</th><th className="px-3 py-2">Güncel fiyat ({currencySymbol})</th><th className="px-3 py-2">Değer ({currencySymbol})</th><th className="px-3 py-2">K/Z ({currencySymbol})</th><th className="px-3 py-2"><span className="sr-only">İşlemler</span></th></tr></thead><tbody>{holdingRows.map((row) => <tr key={row.symbol} className="app-border border-b"><td className="app-text px-3 py-2 font-semibold">{row.symbol}<span className="app-muted ml-1 text-[10px]">{row.meta.currencyLabel}</span></td><td className="app-text px-3 py-2">{formatMoney(row.quantity)}</td><td className="app-text px-3 py-2">{formatMoney(toDisplayCurrency(row.currentPriceTry))} {currencySymbol}</td><td className="app-text px-3 py-2">{formatDisplayMoney(row.marketValue)}</td><td className={`px-3 py-2 font-semibold ${row.pnl >= 0 ? "text-bull" : "text-bear"}`}>{formatDisplayMoney(row.pnl)}</td><td className="px-3 py-2 text-right"><button type="button" onClick={() => void removeAsset(row.symbol)} aria-label={`${row.symbol} varlığını sil`} title="Portföyden sil" className="app-border text-bear rounded-lg border p-1.5"><Trash2 className="h-4 w-4" /></button></td></tr>)}</tbody></table></div>
+        <div className="app-surface-2 app-border overflow-x-auto rounded-xl border"><table className="w-full text-left text-sm"><thead className="app-muted border-b text-xs"><tr><th className="px-3 py-2">Varlık</th><th className="px-3 py-2">Miktar</th><th className="px-3 py-2">Güncel fiyat ({currencySymbol})</th><th className="px-3 py-2">Değer ({currencySymbol})</th><th className="px-3 py-2">K/Z ({currencySymbol})</th><th className="px-3 py-2"><span className="sr-only">İşlemler</span></th></tr></thead><tbody>{holdingRows.map((row) => <tr key={row.symbol} className="app-border border-b"><td className="app-text px-3 py-2 font-semibold">{row.symbol}<span className="app-muted ml-1 text-[10px]">{row.meta.currencyLabel}</span></td><td className="app-text px-3 py-2">{formatMoney(row.quantity)}</td><td className="app-text px-3 py-2">{row.currentPriceTry === null ? "—" : `${formatMoney(toDisplayCurrency(row.currentPriceTry))} ${currencySymbol}`}</td><td className="app-text px-3 py-2">{row.marketValue === null ? "—" : formatDisplayMoney(row.marketValue)}</td><td className={`px-3 py-2 font-semibold ${row.pnl === null ? "app-text" : row.pnl >= 0 ? "text-bull" : "text-bear"}`}>{row.pnl === null ? "—" : formatDisplayMoney(row.pnl)}</td><td className="px-3 py-2 text-right"><button type="button" onClick={() => void removeAsset(row.symbol)} aria-label={`${row.symbol} varlığını sil`} title="Portföyden sil" className="app-border text-bear rounded-lg border p-1.5"><Trash2 className="h-4 w-4" /></button></td></tr>)}</tbody></table></div>
         <p className="app-muted mt-2 text-[11px]">USD bazlı geçmiş işlem maliyetleri, işlem tarihindeki USD/TRY verisiyle çevrilir. Geçmiş kur bulunamadığında güncel kur kullanılır; sonuç yaklaşık kâr/zarar göstergesidir.</p>
       </> : null}
     </section>

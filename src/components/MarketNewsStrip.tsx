@@ -4,13 +4,14 @@ import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import { useMemo } from "react";
 import { useLiveNews } from "@/hooks/useLiveNews";
+import { Skeleton } from "@/components/ui/Skeleton";
 
 type MarketTab = "borsa" | "doviz" | "emtia" | "kripto";
 
 export function MarketNewsStrip({ tab }: { tab: MarketTab }) {
   const { items: news, source, isLoading } = useLiveNews();
 
-  const filtered = useMemo(() => (source === "demo" ? [] : news).filter((item) => {
+  const filtered = useMemo(() => (source === "none" ? [] : news).filter((item) => {
     const symbols = item.relatedSymbols ?? [];
     if (tab === "borsa") return item.category === "BIST" || symbols.includes("XU100");
     if (tab === "doviz") return item.category === "Döviz";
@@ -20,12 +21,17 @@ export function MarketNewsStrip({ tab }: { tab: MarketTab }) {
 
   const label = tab === "borsa" ? "BIST / hisse haberleri" : tab === "doviz" ? "Döviz haberleri" : tab === "emtia" ? "Emtia haberleri" : "Kripto haberleri";
 
+  if (isLoading && !filtered.length) {
+    return <section className="app-surface-2 app-border rounded-xl border p-4" aria-busy="true"><Skeleton className="mb-3 h-4 w-40" /><Skeleton className="h-14 w-full" /></section>;
+  }
+  if (!filtered.length) return null;
+
   return (
     <section className="app-surface-2 app-border rounded-xl border p-4">
       <div className="mb-3 flex items-center gap-2">
         <Newspaper className="h-4 w-4 text-primary" />
         <h3 className="app-text text-sm font-semibold">{label}</h3>
-        <span className="app-muted ml-auto text-[11px]">{source === "demo" ? "Canlı haber kaynağı bekleniyor" : "Canlı güncelleme"}</span>
+        <span className="app-muted ml-auto text-[11px]">Güncel haber akışı</span>
       </div>
       {filtered.length ? (
         <div className="grid gap-2 sm:grid-cols-2">
@@ -36,9 +42,7 @@ export function MarketNewsStrip({ tab }: { tab: MarketTab }) {
             </Link>
           ))}
         </div>
-      ) : (
-        <p className="app-muted text-xs">{isLoading ? "Canlı haberler yükleniyor..." : "Bu kategori için canlı haber bulunamadı. Birazdan tekrar dene."}</p>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -4,6 +4,9 @@ import { AssetDetailClient } from "@/components/AssetDetailClient";
 import { SpkBanner } from "@/components/SpkBanner";
 import { Footer } from "@/components/Footer";
 import { stockByTicker, marketSymbolByCode, getMarketPriceMeta } from "@/data/marketSymbols";
+import { getMarketQuote } from "@/lib/marketQuotes";
+
+export const revalidate = 30;
 
 const isStockAsset = (ticker: string) => {
   const market = marketSymbolByCode.get(ticker);
@@ -17,11 +20,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const stock = isStockAsset(ticker);
   // Hisseler /hisse/ adresinde kanonikleşir; diğer varlıklar kendi /varlik/ adresinde kalır.
   const canonical = `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
-  const title = stock ? `${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar` : `${name} Canlı Fiyatı ve Grafik`;
+  const title = stock ? `${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar` : `${name} Gecikmeli Fiyatı ve Grafik`;
   const socialTitle = `${title} | VeriAkış`;
   const description = stock
-    ? `${name} (${ticker}) hisse fiyatı, tarihsel fiyat grafiği, finansal tablo verileri ve KAP bildirimleri VeriAkış'ta. Yatırım yapmadan önce araştır.`
-    : `${name} (${ticker}) güncel fiyatı ve tarihsel fiyat grafiği VeriAkış'ta. Yatırım yapmadan önce araştır.`;
+    ? `${name} (${ticker}) hisse fiyatı, tarihsel fiyat grafiği, finansal tablo verileri ve KAP bildirimleri VeriAkış'ta. Fiyatlar gecikmeli olabilir.`
+    : `${name} (${ticker}) gecikmeli fiyatı ve tarihsel fiyat grafiği VeriAkış'ta. Yatırım yapmadan önce araştır.`;
   return {
     title,
     description,
@@ -42,12 +45,18 @@ export default async function AssetPage({ params }: { params: Promise<{ slug: st
   const stock = isStockAsset(ticker);
   const category = stock && getMarketPriceMeta(market).currency === "TRY" ? "Borsa İstanbul" : stock ? "Hisse Senedi" : "Piyasa Varlığı";
   const jsonLd = { "@context": "https://schema.org", "@type": "FinancialProduct", name: market?.label ?? entry?.name ?? ticker, tickerSymbol: ticker, category, url: `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}` };
+  let initialQuote = null;
+  try {
+    initialQuote = await getMarketQuote(ticker);
+  } catch (error) {
+    console.error(`Varlık fiyatı sunucuda alınamadı (${ticker}).`, error);
+  }
 
   return (
     <main className="app-bg min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <SpkBanner />
-      <AssetDetailClient ticker={ticker} entry={entry} market={market} />
+      <AssetDetailClient ticker={ticker} entry={entry} market={market} initialQuote={initialQuote} />
       <Footer />
     </main>
   );

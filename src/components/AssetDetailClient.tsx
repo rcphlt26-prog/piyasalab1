@@ -3,10 +3,10 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { ArrowRight, ChevronRight, ExternalLink, History, MessageCircle, Star } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useWatchlist } from "@/hooks/useWatchlist";
 import { useLiveQuote } from "@/hooks/useLiveQuotes";
-import { useHistoricalPrices } from "@/hooks/useHistoricalPrices";
+import { useHistoricalPrices, type HistoricalPrice } from "@/hooks/useHistoricalPrices";
 import { formatMarketPrice, formatNumber } from "@/lib/utils";
 import { StockInsightCard } from "@/components/StockInsightCard";
 import { StockCommunityWidget } from "@/components/StockCommunityWidget";
@@ -14,7 +14,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getMarketPriceMeta, normalizeSectorName, stockDirectory, type StockEntry, type MarketSymbol } from "@/data/marketSymbols";
-import { getKapFallback, getStatementFallback } from "@/data/kapFeedData";
+import type { MarketQuote } from "@/lib/marketQuotes";
 
 const OverlayLineChart = dynamic(() => import("@/components/ClientCharts").then((m) => m.OverlayLineChart), { ssr: false, loading: () => <Skeleton className="h-64 w-full" /> });
 const PriceChart = dynamic(() => import("@/components/PriceChart").then((m) => m.PriceChart), { ssr: false, loading: () => <Skeleton className="h-[360px] w-full" /> });
@@ -24,8 +24,8 @@ type FinancialStatement = {
   symbol: string;
   year: number;
   quarter: number;
-  net_profit: number;
-  revenue: number;
+  net_profit: number | null;
+  revenue: number | null;
   ebitda: number | null;
   total_debt: number | null;
   pe_ratio: number | null;
@@ -52,7 +52,7 @@ type FundamentalsApiResponse = {
   temettuVerimi: number | null;
   piyasaDegeri: number | null;
   kaynakTarih?: string;
-  kaynakTip?: "canli" | "onbellek";
+  kaynakTip?: "canli";
 };
 
 const CATEGORY_LABEL: Record<MarketSymbol["category"], string> = {
@@ -70,8 +70,9 @@ function formatUpdated(timestamp: string | undefined) {
   return date.toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 }
 
-function formatMarketCapTry(value: number) {
-  if (!Number.isFinite(value) || value <= 0) return "—";
+function formatMarketCapTry(value: number | null | undefined) {
+  if (typeof value !== "number") return null;
+  if (!Number.isFinite(value) || value <= 0) return null;
   const abs = Math.abs(value);
   const tr = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   if (abs >= 1_000_000_000_000) return `${tr.format(value / 1_000_000_000_000)} Trilyon ₺`;
@@ -81,20 +82,39 @@ function formatMarketCapTry(value: number) {
 }
 
 function formatSourceBadgeDate(timestamp?: string) {
-  if (!timestamp) return "az önce";
+  if (!timestamp) return null;
   const date = new Date(timestamp);
-  if (Number.isNaN(date.getTime())) return "az önce";
+  if (Number.isNaN(date.getTime())) return null;
   return date.toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
+function formatCloseDate(timestamp: string | undefined) {
+  if (!timestamp) return null;
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function formatHistoricalCloseDate(time: HistoricalPrice["time"] | undefined) {
+  if (time === undefined) return null;
+  const date = typeof time === "number"
+    ? new Date(time * 1000)
+    : typeof time === "string"
+      ? new Date(time)
+      : new Date(Date.UTC(time.year, time.month - 1, time.day));
+  return Number.isNaN(date.getTime()) ? null : formatCloseDate(date.toISOString());
 }
 
 export function AssetDetailClient({
   ticker,
   entry,
   market,
+  initialQuote,
 }: {
   ticker: string;
   entry: StockEntry | null;
   market: MarketSymbol | null;
+  initialQuote: MarketQuote | null;
 }) {
   const [quantity, setQuantity] = useState("1");
   const [statements, setStatements] = useState<FinancialStatement[]>([]);
@@ -107,58 +127,30 @@ export function AssetDetailClient({
   const [fundamentalsRetryTick, setFundamentalsRetryTick] = useState(0);
   const { isWatched, toggle } = useWatchlist();
   const name = entry?.name ?? market?.label ?? ticker;
-  const liveQuote = useLiveQuote(ticker);
+  const liveQuote = useLiveQuote(ticker) ?? initialQuote;
   const { data: historicalPrices, loading: historyLoading, source: historySource, meta: historyMeta } = useHistoricalPrices(ticker);
   const priceMeta = getMarketPriceMeta(market);
   const isStock = market ? market.category === "hisse" : Boolean(entry);
-  const sector = normalizeSectorName(entry?.sector ?? "Diğer");
+  const sector = entry?.sector ? normalizeSectorName(entry.sector) : "";
   const categoryLabel = market ? CATEGORY_LABEL[market.category] : entry?.category ?? "Piyasa";
   const venue = isStock && priceMeta.currency === "TRY" ? "Borsa İstanbul" : categoryLabel;
-  const changePct = liveQuote?.changePct;
-  const currentPrice = liveQuote?.price;
+  const changePct = typeof liveQuote?.changePct === "number" && Number.isFinite(liveQuote.changePct) ? liveQuote.changePct : undefined;
+  const currentPrice = typeof liveQuote?.price === "number" && Number.isFinite(liveQuote.price) && liveQuote.price > 0 ? liveQuote.price : undefined;
   const updated = formatUpdated(liveQuote?.timestamp);
+  const closeDate = formatCloseDate(liveQuote?.timestamp);
   const watched = isWatched(ticker);
   const quantityValue = Math.max(0, Number(quantity) || 0);
   const watchedLabel = watched ? "İzleme listesinde" : "İzleme Listesine Ekle";
 
-  const fallbackStatements = useMemo(() => getStatementFallback([ticker], 4).map((item) => ({
-    id: item.id,
-    symbol: item.symbol,
-    year: Number(item.period.split("/")[0]) || 2026,
-    quarter: item.period.endsWith("/06") ? 2 : item.period.endsWith("/09") ? 3 : item.period.endsWith("/03") ? 1 : 4,
-    net_profit: item.netProfit,
-    revenue: item.revenue,
-    ebitda: Math.round(item.revenue * 0.18),
-    total_debt: Math.round(item.equity * 0.62),
-    pe_ratio: null,
-    pb_ratio: null,
-    equity: item.equity,
-    source: "cache",
-  })), [ticker]);
-  const fallbackKap = useMemo(() => getKapFallback([ticker], 8).map((item) => ({
-    id: item.id,
-    title: item.title,
-    summary: item.summary,
-    kap_url: item.kapUrl,
-    category: item.category,
-    publish_date: item.publishDate,
-    source: "cache",
-  })), [ticker]);
-
   useEffect(() => {
-    if (!isStock) {
-      setFundamentalsLoading(false);
-      return;
-    }
+    if (!isStock) return;
 
     let cancelled = false;
-    setFundamentalsLoading(true);
-    setFundamentalsError(null);
 
     void fetch(`/api/fundamentals/${encodeURIComponent(ticker)}`, { cache: "no-store" })
       .then(async (response) => {
         const payload = (await response.json().catch(() => ({}))) as FundamentalsApiResponse & { error?: string };
-        if (!response.ok) throw new Error(payload.error ?? "Canlı veri alınamadı, lütfen tekrar deneyin.");
+        if (!response.ok) throw new Error(payload.error ?? "Piyasa verisi alınamadı, lütfen tekrar deneyin.");
         return payload;
       })
       .then((payload: FundamentalsApiResponse) => {
@@ -167,7 +159,7 @@ export function AssetDetailClient({
       .catch((error) => {
         if (!cancelled) {
           setFundamentalsData(null);
-          setFundamentalsError(error instanceof Error ? error.message : "Canlı veri alınamadı, lütfen tekrar deneyin.");
+          setFundamentalsError(error instanceof Error ? error.message : "Piyasa verisi alınamadı, lütfen tekrar deneyin.");
         }
       })
       .finally(() => {
@@ -182,28 +174,35 @@ export function AssetDetailClient({
   useEffect(() => {
     if (!isStock) return;
     let cancelled = false;
+    const load = async (url: string) => {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`Veri isteği başarısız: ${response.status}`);
+      return response.json() as Promise<{ data?: unknown[] }>;
+    };
 
-    void Promise.all([
-      fetch(`/api/financial-statements?symbol=${encodeURIComponent(ticker)}`).then((response) => response.json()).catch(() => ({ data: [] })),
-      fetch(`/api/kap?symbol=${encodeURIComponent(ticker)}`).then((response) => response.json()).catch(() => ({ data: [] })),
-    ]).then(([financialPayload, kapPayload]) => {
+    void Promise.allSettled([
+      load(`/api/financial-statements?symbol=${encodeURIComponent(ticker)}`),
+      load(`/api/kap?symbol=${encodeURIComponent(ticker)}`),
+    ]).then(([financialResult, kapResult]) => {
       if (cancelled) return;
+      if (financialResult.status === "rejected") console.error("Finansal tablo verisi yüklenemedi.", financialResult.reason);
+      if (kapResult.status === "rejected") console.error("KAP bildirimleri yüklenemedi.", kapResult.reason);
 
-      const mergedStatements = [...((financialPayload.data ?? []) as FinancialStatement[]), ...fallbackStatements]
-        .reduce<Map<string, FinancialStatement>>((map, item) => {
-          const key = `${item.symbol}-${item.year}-${item.quarter}`;
-          if (!map.has(key)) map.set(key, item);
-          return map;
-        }, new Map());
-
-      const mergedKap = [...((kapPayload.data ?? []) as KapNotification[]), ...fallbackKap]
-        .reduce<Map<string, KapNotification>>((map, item) => {
-          if (!map.has(item.id)) map.set(item.id, item);
-          return map;
-        }, new Map());
-
-      setStatements(Array.from(mergedStatements.values()).sort((a, b) => `${b.year}${b.quarter}`.localeCompare(`${a.year}${a.quarter}`)).slice(0, 8));
-      setKapNotifications(Array.from(mergedKap.values()).sort((a, b) => b.publish_date.localeCompare(a.publish_date)).slice(0, 10));
+      const currentYear = new Date().getFullYear();
+      const financialItems = financialResult.status === "fulfilled" ? financialResult.value.data as FinancialStatement[] ?? [] : [];
+      const kapItems = kapResult.status === "fulfilled" ? kapResult.value.data as KapNotification[] ?? [] : [];
+      setStatements(financialItems
+        .filter((item) => item.year >= currentYear - 5 && item.year <= currentYear && item.quarter >= 1 && item.quarter <= 4)
+        .sort((a, b) => a.year - b.year || a.quarter - b.quarter)
+        .slice(0, 8));
+      const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+      setKapNotifications(kapItems
+        .filter((item) => {
+          const date = Date.parse(item.publish_date);
+          return Number.isFinite(date) && date <= Date.now() && date >= cutoff;
+        })
+        .sort((a, b) => b.publish_date.localeCompare(a.publish_date))
+        .slice(0, 10));
     }).finally(() => {
       if (!cancelled) setDataLoading(false);
     });
@@ -211,37 +210,36 @@ export function AssetDetailClient({
     return () => {
       cancelled = true;
     };
-  }, [isStock, ticker, fallbackStatements, fallbackKap]);
+  }, [isStock, ticker]);
 
-  const positionPrice = currentPrice ?? historicalPrices[historicalPrices.length - 1]?.value ?? 0;
-  const positionValue = positionPrice * quantityValue;
+  const historicalClose = historicalPrices[historicalPrices.length - 1]?.value;
+  const historicalCloseDate = formatHistoricalCloseDate(historicalPrices[historicalPrices.length - 1]?.time);
+  const positionPrice = currentPrice ?? (typeof historicalClose === "number" && historicalClose > 0 ? historicalClose : undefined);
+  const positionValue = positionPrice === undefined ? undefined : positionPrice * quantityValue;
+  const marketCap = formatMarketCapTry(fundamentalsData?.piyasaDegeri);
+  const headerMetrics: Array<[string, string]> = [
+    ...(typeof fundamentalsData?.fk === "number" && Number.isFinite(fundamentalsData.fk) ? [["F/K", formatNumber(fundamentalsData.fk, 1)] as [string, string]] : []),
+    ...(typeof fundamentalsData?.pddd === "number" && Number.isFinite(fundamentalsData.pddd) ? [["PD/DD", formatNumber(fundamentalsData.pddd, 2)] as [string, string]] : []),
+    ...(marketCap ? [["Piyasa değeri", marketCap] as [string, string]] : []),
+  ];
 
-  const headerFundamentals = {
-    fk: fundamentalsData?.fk ?? null,
-    pddd: fundamentalsData?.pddd ?? null,
-    piyasaDegeri: fundamentalsData?.piyasaDegeri ?? null,
-    kaynakTip: fundamentalsData?.kaynakTip ?? null,
-    kaynakTarih: fundamentalsData?.kaynakTarih,
-  };
-
-  const financialChartData = statements
-    .slice()
-    .reverse()
-    .map((statement) => ({
-      year: `${statement.year}/${statement.quarter}`,
-      Ciro: statement.revenue,
-      "Net Kâr": statement.net_profit,
-      Borç: statement.total_debt ?? 0,
-    }));
-
-  const weekHigh = historyMeta?.weekHigh52 ?? positionPrice * 1.18;
-  const weekLow = historyMeta?.weekLow52 ?? positionPrice * 0.8;
+  const financialChartData = statements.map((statement) => ({
+    year: `${statement.year}/${statement.quarter}`,
+    ...(statement.revenue != null ? { Ciro: statement.revenue } : {}),
+    ...(statement.net_profit != null ? { "Net Kâr": statement.net_profit } : {}),
+    ...(statement.total_debt != null ? { Borç: statement.total_debt } : {}),
+  }));
+  const chartKeys = [
+    ...(financialChartData.length > 1 && financialChartData.every((point) => point.Ciro !== undefined) ? ["Ciro"] : []),
+    ...(financialChartData.length > 1 && financialChartData.every((point) => point["Net Kâr"] !== undefined) ? ["Net Kâr"] : []),
+    ...(financialChartData.length > 1 && financialChartData.every((point) => point.Borç !== undefined) ? ["Borç"] : []),
+  ];
 
   const priceSummary: Array<[string, string]> = [
     ["Piyasa", venue],
-    ["Sektör", sector],
-    ["52 hafta en yüksek", formatMarketPrice(weekHigh)],
-    ["52 hafta en düşük", formatMarketPrice(weekLow)],
+    ...(sector ? [["Sektör", sector] as [string, string]] : []),
+    ...(typeof historyMeta?.weekHigh52 === "number" && Number.isFinite(historyMeta.weekHigh52) && historyMeta.weekHigh52 > 0 ? [["52 hafta en yüksek", formatMarketPrice(historyMeta.weekHigh52)] as [string, string]] : []),
+    ...(typeof historyMeta?.weekLow52 === "number" && Number.isFinite(historyMeta.weekLow52) && historyMeta.weekLow52 > 0 ? [["52 hafta en düşük", formatMarketPrice(historyMeta.weekLow52)] as [string, string]] : []),
   ];
 
   const peers = stockDirectory
@@ -261,12 +259,21 @@ export function AssetDetailClient({
           <div className="min-w-0">
             <p className="app-muted text-xs font-semibold uppercase tracking-wide">{venue}{sector ? ` · ${sector}` : ""}</p>
             <h1 className="app-text mt-1 break-words text-2xl font-bold sm:text-3xl" style={{ fontFamily: "var(--font-display)" }}>{ticker} <span className="app-text-secondary text-lg font-medium sm:text-xl">— {name}</span></h1>
-            <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <p className="app-text text-4xl font-bold tabular-nums">{formatMarketPrice(positionPrice)} <span className="app-muted text-base font-medium">{priceMeta.currencyLabel}</span></p>
-              <p className={`text-lg font-semibold tabular-nums ${(changePct ?? 0) >= 0 ? "text-bull" : "text-bear"}`}>{(changePct ?? 0) >= 0 ? "+" : ""}{formatNumber(changePct ?? 0)}%</p>
-              {liveQuote ? <span className="rounded-full bg-[var(--color-bull)]/12 px-2 py-1 text-[11px] font-semibold text-bull">Canlı</span> : <span className="rounded-full bg-[var(--color-gold)]/12 px-2 py-1 text-[11px] font-semibold text-gold">Canlı akış bekleniyor</span>}
-            </div>
-            <p className="app-muted mt-2 text-xs">{priceMeta.unitLabel} fiyatı{updated ? ` · Son güncelleme: ${updated}` : " · Son kapanış"}</p>
+            {positionPrice !== undefined ? (
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <p className="app-text text-4xl font-bold tabular-nums">{formatMarketPrice(positionPrice)} <span className="app-muted text-base font-medium">{priceMeta.currencyLabel}</span></p>
+                {changePct === undefined ? null : <p className={`text-lg font-semibold tabular-nums ${changePct >= 0 ? "text-bull" : "text-bear"}`}>{changePct >= 0 ? "+" : ""}{formatNumber(changePct)}%</p>}
+                <span className="rounded-full bg-[var(--color-gold)]/12 px-2 py-1 text-[11px] font-semibold text-gold">
+                  {liveQuote?.observation === "daily-close" || currentPrice === undefined ? "Son kapanış" : "Gecikmeli veri"}
+                </span>
+              </div>
+            ) : null}
+            {positionPrice !== undefined ? (
+              <p className="app-muted mt-2 text-xs">
+                {priceMeta.unitLabel} fiyatı
+                {liveQuote?.observation === "daily-close" ? (closeDate ? ` · ${closeDate}` : "") : currentPrice === undefined ? (historicalCloseDate ? ` · ${historicalCloseDate}` : "") : updated ? ` · Son işlem: ${updated}` : ""}
+              </p>
+            ) : null}
           </div>
           <button
             type="button"
@@ -279,22 +286,18 @@ export function AssetDetailClient({
         </div>
       </header>
 
-      {isStock ? (
+      {isStock && (fundamentalsLoading || headerMetrics.length > 0 || fundamentalsError) ? (
         <section className="section-card" aria-labelledby="live-fundamentals-title">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <h2 id="live-fundamentals-title" className="app-text text-base font-bold">Canlı temel oran özeti</h2>
-            {headerFundamentals.kaynakTip === "canli" ? (
-              <span className="rounded-full bg-[var(--up-bg)] px-2 py-1 text-[11px] font-semibold text-[var(--up)]">Canlı veri • {formatSourceBadgeDate(headerFundamentals.kaynakTarih)}</span>
-            ) : (
-              <span className="rounded-full bg-[var(--color-gold)]/12 px-2 py-1 text-[11px] font-semibold text-gold">Canlı temel oran bekleniyor</span>
-            )}
+            <h2 id="live-fundamentals-title" className="app-text text-base font-bold">Temel oran özeti</h2>
+            {fundamentalsData ? <span className="rounded-full bg-[var(--up-bg)] px-2 py-1 text-[11px] font-semibold text-[var(--up)]">Yahoo Finance · Gecikmeli veri{formatSourceBadgeDate(fundamentalsData.kaynakTarih) ? ` · ${formatSourceBadgeDate(fundamentalsData.kaynakTarih)}` : ""}</span> : null}
           </div>
 
           {fundamentalsError ? (
             <div className="mb-3 rounded-lg border border-[var(--color-gold)] bg-[var(--color-gold)]/10 p-3 text-xs text-gold">
               <p>{fundamentalsError}</p>
               <button type="button" onClick={() => setFundamentalsRetryTick((v) => v + 1)} className="mt-2 inline-flex items-center gap-1 font-semibold text-primary">
-                Canlı veriyi yeniden dene
+                Yeniden dene
               </button>
             </div>
           ) : null}
@@ -307,18 +310,7 @@ export function AssetDetailClient({
             </div>
           ) : (
             <dl className="grid gap-3 sm:grid-cols-3">
-              <div className="app-surface-2 rounded-lg p-3">
-                <dt className="app-muted text-xs">F/K</dt>
-                <dd className="app-text mt-1 text-base font-semibold tabular-nums">{typeof headerFundamentals.fk === "number" ? formatNumber(headerFundamentals.fk, 1) : "—"}</dd>
-              </div>
-              <div className="app-surface-2 rounded-lg p-3">
-                <dt className="app-muted text-xs">PD/DD</dt>
-                <dd className="app-text mt-1 text-base font-semibold tabular-nums">{typeof headerFundamentals.pddd === "number" ? formatNumber(headerFundamentals.pddd, 2) : "—"}</dd>
-              </div>
-              <div className="app-surface-2 rounded-lg p-3">
-                <dt className="app-muted text-xs">Piyasa değeri</dt>
-                <dd className="app-text mt-1 text-base font-semibold tabular-nums">{formatMarketCapTry(headerFundamentals.piyasaDegeri ?? 0)}</dd>
-              </div>
+              {headerMetrics.map(([label, value]) => <div key={label} className="app-surface-2 rounded-lg p-3"><dt className="app-muted text-xs">{label}</dt><dd className="app-text mt-1 text-base font-semibold tabular-nums">{value}</dd></div>)}
             </dl>
           )}
         </section>
@@ -326,7 +318,7 @@ export function AssetDetailClient({
 
       <section className="section-card" aria-labelledby="chart-title">
         <h2 id="chart-title" className="app-text mb-4 text-lg font-bold">{ticker} fiyat grafiği</h2>
-        {historyLoading ? <Skeleton className="h-[360px] w-full" /> : historicalPrices.length > 0 ? <PriceChart data={historicalPrices} height={360} /> : <EmptyState title="Grafik hazırlanıyor" description="Bu sırada son kapanış ve temel metriklerle analiz yapabilirsiniz." />}
+        {historyLoading ? <Skeleton className="h-[360px] w-full" /> : historicalPrices.length > 0 ? <PriceChart data={historicalPrices} height={360} /> : <EmptyState title="Grafik verisi şu anda alınamıyor." description="Daha sonra tekrar deneyin." />}
         {historySource ? <p className="app-muted mt-2 text-right text-[11px]">Kaynak: {historySource}</p> : null}
         <dl className="app-border mt-4 grid grid-cols-2 gap-3 border-t pt-4 sm:grid-cols-4">
           {priceSummary.map(([label, value]) => (
@@ -352,10 +344,10 @@ export function AssetDetailClient({
         </section>
       ) : null}
 
-      {isStock && financialChartData.length > 1 ? (
+      {isStock && chartKeys.length > 0 ? (
         <section className="section-card" aria-labelledby="statement-history-title">
           <h2 id="statement-history-title" className="app-text mb-3 text-lg font-bold">Finansal tablo geçmişi</h2>
-          <OverlayLineChart data={financialChartData} keys={["Ciro", "Net Kâr", "Borç"]} />
+          <OverlayLineChart data={financialChartData} keys={chartKeys} />
         </section>
       ) : null}
 
@@ -372,7 +364,7 @@ export function AssetDetailClient({
         </section>
       ) : null}
 
-      {isStock ? (
+      {isStock && (dataLoading || kapNotifications.length > 0) ? (
         <section className="section-card" aria-labelledby="kap-title">
           <h2 id="kap-title" className="app-text mb-3 text-lg font-bold">KAP bildirimleri</h2>
           {dataLoading ? (
@@ -386,7 +378,6 @@ export function AssetDetailClient({
                     <div className="app-muted flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
                       <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 font-semibold text-primary">{item.category ?? "KAP"}</span>
                       <span>{new Date(item.publish_date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}</span>
-                      {item.source === "cache" ? <span className="rounded-full bg-[var(--color-primary)]/10 px-2 py-0.5 text-primary">Önbellekten</span> : null}
                     </div>
                     <p className="app-text mt-1.5 flex items-start gap-1.5 break-words text-sm font-semibold leading-snug">{item.title}<ExternalLink className="app-muted mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /></p>
                     {item.summary ? <p className="app-muted mt-1 line-clamp-2 text-xs">{item.summary}</p> : null}
@@ -398,7 +389,7 @@ export function AssetDetailClient({
         </section>
       ) : null}
 
-      <section className="section-card" aria-labelledby="value-title">
+      {positionPrice !== undefined ? <section className="section-card" aria-labelledby="value-title">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <div>
             <h2 id="value-title" className="app-text text-base font-semibold">Hızlı değer hesapla</h2>
@@ -411,11 +402,11 @@ export function AssetDetailClient({
             </label>
             <div className="app-surface-2 min-w-0 rounded-lg px-3 py-2">
               <p className="app-muted text-[11px]">Toplam değer</p>
-              <p className="app-text truncate text-base font-bold tabular-nums">{formatMarketPrice(positionValue)} {priceMeta.currencyLabel}</p>
+              {positionValue !== undefined ? <p className="app-text truncate text-base font-bold tabular-nums">{formatMarketPrice(positionValue)} {priceMeta.currencyLabel}</p> : null}
             </div>
           </div>
         </div>
-      </section>
+      </section> : null}
 
       {isStock ? (
         <section className="section-card" aria-labelledby="community-title">
@@ -429,7 +420,7 @@ export function AssetDetailClient({
 
       <div className="space-y-3">
         <ShareButtons title={`${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar`} />
-        <p className="app-muted text-xs leading-5">Fiyat ve grafik verileri bilgilendirme amaçlıdır. Temel oranlar canlı kaynakla eşleştirilir; kesinti anında sektör bazlı önbellek değerleri gösterilir. Bu sayfa yatırım tavsiyesi değildir.</p>
+        <p className="app-muted text-xs leading-5">Fiyatlar gecikmeli olabilir. Temel oranlar Yahoo Finance kaynağından, finansal tablolar ve KAP bildirimleri kayıtlı kaynaklardan alınır; veri yoksa ilgili değer gösterilmez. Bu sayfa yatırım tavsiyesi değildir.</p>
       </div>
     </div>
   );

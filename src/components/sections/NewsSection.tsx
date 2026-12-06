@@ -22,8 +22,7 @@ export function NewsSection() {
   const [category, setCategory] = useState<"Tümü" | NewsCategory>("Tümü");
   const [sortDesc, setSortDesc] = useState(true);
   const { items: news, source, isLoading } = useLiveNews();
-  // "demo" kaynağı yalnızca eğitim amaçlı yerel içeriktir; gerçek haber gibi gösterilmez.
-  const live = source !== "demo";
+  const live = source !== "none";
 
   const items = useMemo(() => {
     const filtered = category === "Tümü" ? news : news.filter((n) => n.category === category);

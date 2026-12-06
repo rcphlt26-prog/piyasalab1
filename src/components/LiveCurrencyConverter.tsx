@@ -72,8 +72,8 @@ export function LiveCurrencyConverter() {
     <div className="app-surface-2 app-border mt-4 rounded-xl border p-3">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="app-text text-lg font-semibold">Canlı Döviz Dönüştürücü</h3>
-          <p className="app-muted text-xs">Yahoo Finance kurlarından yaklaşık 30 saniyede bir güncellenir.</p>
+          <h3 className="app-text text-lg font-semibold">Döviz Dönüştürücü</h3>
+          <p className="app-muted text-xs">Yahoo Finance kurları gecikmeli olabilir.</p>
         </div>
         <button type="button" onClick={() => void loadRates()} className="app-border app-text inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs" aria-label="Kurları yenile">
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Yenile

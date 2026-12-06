@@ -25,13 +25,13 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL("https://veriakis.com"),
   title: {
-    default: "Veri Akış | Canlı Borsa, Piyasa ve Portföy Takip Platformu",
+    default: "VeriAkış | Gecikmeli Piyasa Verileri ve Portföy Takibi",
     template: "%s | VeriAkış",
   },
   description:
     "Veri Akış (veriakis.com) ile borsa, hisse senetleri, döviz ve piyasa verilerini canlı takip edin. Portföyünüzü ücretsiz yönetin.",
   keywords: [
-    "veri akış", "veri akışı", "veriakis", "veriakis.com", "borsa takip", "canlı piyasa", "portföy yönetimi",
+    "veri akış", "veri akışı", "veriakis", "veriakis.com",     "Borsa takip", "gecikmeli piyasa verisi", "portföy yönetimi",
   ],
   authors: [{ name: "VeriAkış" }],
   creator: "VeriAkış",
@@ -43,19 +43,19 @@ export const metadata: Metadata = {
     apple: "/gemini-svg.svg",
   },
   openGraph: {
-    title: "VeriAkış | Canlı BIST100 ve Finans Analizi",
+    title: "VeriAkış | BIST 100 ve Finans Analizi",
     description:
-      "Canlı BIST akışı, reel getiri araçları, nostalji simülatörü, viral mini oyunlar ve topluluk forumu.",
+      "Gecikmeli BIST verileri, reel getiri araçları, finansal hesaplayıcılar ve topluluk forumu.",
     type: "website",
     locale: "tr_TR",
     url: "https://veriakis.com",
     siteName: "VeriAkış",
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "VeriAkış | Canlı Finans Merkezi" }],
+    images: [{ url: "/api/og", width: 1200, height: 630, alt: "VeriAkış | Finans Merkezi" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "VeriAkış",
-    description: "Canlı BIST100, portföy takibi, KAP haberleri ve finans araçları.",
+    description: "Gecikmeli BIST verileri, portföy takibi, KAP bildirimleri ve finans araçları.",
     images: ["/api/og"],
   },
   robots: {

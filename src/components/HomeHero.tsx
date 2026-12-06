@@ -68,7 +68,7 @@ function SummaryCard({ code, quote }: { code: string; quote: LiveQuote | undefin
 }
 
 export function HomeMarketSummary() {
-  const { quotes, liveAvailable, updatedAt, isLoading, isValidating } = useLiveQuotes();
+  const { quotes, liveAvailable, updatedAt } = useLiveQuotes();
   const [showMovers, setShowMovers] = useState(false);
   const quoteMap = new Map(quotes.map((quote) => [quote.code, quote]));
   const stocks = quotes.filter((quote) => marketSymbolByCode.get(quote.code)?.category === "hisse");
@@ -82,15 +82,7 @@ export function HomeMarketSummary() {
           <h2 id="summary-title" className="app-text text-xl font-bold sm:text-2xl">Piyasa özeti</h2>
           <p className="app-muted text-xs">Günlük değişim ve son 30 günlük fiyat seyri.</p>
         </div>
-        {liveAvailable ? (
-          <span className="rounded-full bg-[var(--color-bull)]/15 px-3 py-1 text-xs font-semibold text-bull">
-            Canlı · {updatedAt ? new Date(updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : ""}
-          </span>
-        ) : (
-          <span className="rounded-full bg-[var(--color-gold)]/15 px-3 py-1 text-xs font-semibold text-gold">
-            Canlı akış bekleniyor • {isValidating || isLoading ? "Yenileniyor..." : "Tekrar deneniyor"}
-          </span>
-        )}
+        {liveAvailable ? <span className="rounded-full bg-[var(--color-bull)]/15 px-3 py-1 text-xs font-semibold text-bull">Gecikmeli · {updatedAt ? new Date(updatedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : ""}</span> : null}
       </div>
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-5 md:overflow-visible md:px-0">
         {SUMMARY_CODES.map((code) => <SummaryCard key={code} code={code} quote={quoteMap.get(code)} />)}

@@ -12,7 +12,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">2. Finansal uyarı</h2>
-        <p>Site içeriği yatırım danışmanlığı, portföy yönetimi, alım-satım tavsiyesi, halka arz yönlendirmesi veya getiri garantisi değildir. Canlı fiyatlar gecikmeli olabilir; skorlar, örnek kayıtlar, simülasyonlar ve hesaplama sonuçları yatırım kararının tek dayanağı olamaz. Sermaye piyasası araçları risk içerir ve ana paranın bir kısmı veya tamamı kaybedilebilir.</p>
+        <p>Site içeriği yatırım danışmanlığı, portföy yönetimi, alım-satım tavsiyesi, halka arz yönlendirmesi veya getiri garantisi değildir. Piyasa fiyatları gecikmeli olabilir; skorlar, örnek kayıtlar, simülasyonlar ve hesaplama sonuçları yatırım kararının tek dayanağı olamaz. Sermaye piyasası araçları risk içerir ve ana paranın bir kısmı veya tamamı kaybedilebilir.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">3. Veri ve içerik kullanımı</h2>

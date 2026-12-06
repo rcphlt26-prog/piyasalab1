@@ -16,22 +16,23 @@ interface ItemData {
 }
 
 export function MostCurious({ compact = false }: { compact?: boolean }) {
-  const { quotes, liveAvailable, updatedAt } = useLiveQuotes();
+  const { quotes, updatedAt } = useLiveQuotes();
   const codes = ["XU100", "GRAMALTIN", "GRAMGUMUS", "USDTRY", "EURTRY", "BTCUSD", "ETHUSD"];
-  const data: ItemData[] = codes.map((code) => {
+  const data: ItemData[] = codes.flatMap((code) => {
     const quote = quotes.find((item) => item.code === code);
-    const isPositive = (quote?.changePct ?? 0) >= 0;
-
-    return {
+    if (!quote) return [];
+    const isPositive = quote.changePct >= 0;
+    return [{
       code,
-      title: quote?.label ?? code,
-      value: quote ? `${formatMarketPrice(quote.price)} ${getMarketPriceMeta(marketSymbolByCode.get(code)).currencyLabel}` : "Son kapanış",
+      title: quote.label,
+      value: `${formatMarketPrice(quote.price)} ${getMarketPriceMeta(marketSymbolByCode.get(code)).currencyLabel}`,
       currencyLabel: getMarketPriceMeta(marketSymbolByCode.get(code)).currencyLabel,
-      change: quote ? `${isPositive ? "+" : ""}${quote.changePct.toFixed(2)}%` : "Veri bekleniyor",
+      change: `${isPositive ? "+" : ""}${quote.changePct.toFixed(2)}%`,
       isPositive,
-    };
+    }];
   });
 
+  if (!data.length) return null;
   const updatedLabel = updatedAt
     ? new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit" }).format(new Date(updatedAt))
     : null;
@@ -43,7 +44,7 @@ export function MostCurious({ compact = false }: { compact?: boolean }) {
           En Çok Merak Edilenler
         </h2>
         <span className="app-muted shrink-0 text-[11px]">
-          {liveAvailable ? `Canlı Veri${updatedLabel ? ` · ${updatedLabel}` : ""}` : "Son kapanış · güncelleniyor"}
+          {`Gecikmeli Veri${updatedLabel ? ` · ${updatedLabel}` : ""}`}
         </span>
       </div>
 

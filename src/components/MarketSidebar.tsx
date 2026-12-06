@@ -8,7 +8,7 @@ export function MarketSidebar() {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
-    <aside className="fixed right-2 top-24 z-30 hidden 2xl:flex items-start gap-1" aria-label="Canlı piyasa özeti">
+    <aside className="fixed right-2 top-24 z-30 hidden 2xl:flex items-start gap-1" aria-label="Piyasa özeti">
       {isOpen ? <MostCurious compact /> : null}
       <button
         type="button"

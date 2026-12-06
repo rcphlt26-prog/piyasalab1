@@ -114,9 +114,9 @@ export function MarketSection() {
       </div>
 
       <SectionTitle
-        eyebrow="Canlı Veri"
-        title="Canlı Borsa, Döviz, Emtia ve Kripto Akışı"
-        description="Veriler yaklaşık 30 saniyede bir güncellenir. Canlı kaynak gecikirse son kapanış ve önbellek değerleri korunur."
+        eyebrow="Gecikmeli Veri"
+        title="Borsa, Döviz, Emtia ve Kripto Verileri"
+        description="Yahoo Finance verileri periyodik olarak yenilenir ve gecikmeli olabilir. Kaynak erişilemezse fiyat yerine veri durumu gösterilir."
       />
 
       <div className="app-surface-2 app-border mb-3 rounded-xl border p-2">
@@ -191,7 +191,7 @@ export function MarketSection() {
             </Link>
           );
         })}
-        {paginatedQuotes.length === 0 && (
+        {quotes.length > 0 && paginatedQuotes.length === 0 && (
           <p className="app-muted col-span-full py-6 text-center text-sm">Sonuç bulunamadı.</p>
         )}
       </div>
@@ -224,7 +224,7 @@ export function MarketSection() {
       <MarketNewsStrip tab={activeTab} />
 
       <p className="app-muted mt-3 text-xs">
-        Veriler bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. {liveAvailable && updatedAt ? `Son güncelleme: ${new Date(updatedAt).toLocaleString("tr-TR")} · Canlı kaynak` : "Son kapanış verileri gösteriliyor, canlı kaynak güncelleniyor."}
+        Veriler bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. {liveAvailable && updatedAt ? `Son güncelleme: ${new Date(updatedAt).toLocaleString("tr-TR")} · Gecikmeli piyasa verisi` : "Piyasa verisi şu anda alınamıyor."}
       </p>
       <MarketGuideText />
     </section>

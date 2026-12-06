@@ -688,7 +688,7 @@ export function VirtualPortfolioRace() {
 
         <div className="min-w-0">
           <p className="app-muted text-xs font-semibold uppercase tracking-wide">
-            Canlı fiyatlı yarış · günde bir katılım hakkı
+            Gecikmeli fiyatlı yarış · günde bir katılım hakkı
           </p>
 
           <h2
@@ -700,7 +700,7 @@ export function VirtualPortfolioRace() {
 
           <p className="app-text-secondary mt-1 text-sm">
             Almak istediklerini seç, tutarlarını düzenle ve yarışa başla.
-            Sıralama canlı fiyatlarla sürekli güncellenir.
+            Sıralama gecikmeli piyasa fiyatlarıyla güncellenir.
           </p>
         </div>
       </div>
