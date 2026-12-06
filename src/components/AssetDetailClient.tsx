@@ -13,7 +13,7 @@ import { StockCommunityWidget } from "@/components/StockCommunityWidget";
 import { ShareButtons } from "@/components/ShareButtons";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { getMarketPriceMeta, normalizeSectorName, stockDirectory, type StockEntry, type MarketSymbol } from "@/data/marketSymbols";
+import { getMarketPriceMeta, normalizeSectorName, type StockEntry, type MarketSymbol } from "@/data/marketSymbols";
 import type { MarketQuote } from "@/lib/marketQuotes";
 
 const OverlayLineChart = dynamic(() => import("@/components/ClientCharts").then((m) => m.OverlayLineChart), { ssr: false, loading: () => <Skeleton className="h-64 w-full" /> });
@@ -242,10 +242,6 @@ export function AssetDetailClient({
     ...(typeof historyMeta?.weekLow52 === "number" && Number.isFinite(historyMeta.weekLow52) && historyMeta.weekLow52 > 0 ? [["52 hafta en düşük", formatMarketPrice(historyMeta.weekLow52)] as [string, string]] : []),
   ];
 
-  const peers = stockDirectory
-    .filter((item) => normalizeSectorName(item.sector) === sector && item.ticker !== ticker && item.category !== "Global Hisseler")
-    .slice(0, 6);
-
   return (
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6">
       <nav aria-label="Sayfa yolu" className="app-muted flex items-center gap-1 text-sm">
@@ -329,21 +325,6 @@ export function AssetDetailClient({
 
       {isStock ? <StockInsightCard ticker={ticker} statements={statements} loading={dataLoading} /> : null}
 
-      {isStock && peers.length ? (
-        <section className="section-card" aria-labelledby="peer-title">
-          <h2 id="peer-title" className="app-text mb-3 text-lg font-bold">Sektörel akran kıyası</h2>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {peers.map((peer) => (
-              <Link key={peer.ticker} href={`/hisse/${peer.ticker}`} className="app-surface-2 app-border rounded-lg border p-3">
-                <p className="app-text text-sm font-semibold">{peer.ticker}</p>
-                <p className="app-muted text-xs">{peer.name}</p>
-                <p className="app-text mt-2 text-xs">Aynı sektörde karşılaştırma için detay sayfasını açın.</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
       {isStock && chartKeys.length > 0 ? (
         <section className="section-card" aria-labelledby="statement-history-title">
           <h2 id="statement-history-title" className="app-text mb-3 text-lg font-bold">Finansal tablo geçmişi</h2>
@@ -419,7 +400,10 @@ export function AssetDetailClient({
       ) : null}
 
       <div className="space-y-3">
-        <ShareButtons title={`${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar`} />
+        <ShareButtons
+          title={`${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar`}
+          url={`https://veriakis.com/${isStock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`}
+        />
         <p className="app-muted text-xs leading-5">Fiyatlar gecikmeli olabilir. Temel oranlar Yahoo Finance kaynağından, finansal tablolar ve KAP bildirimleri kayıtlı kaynaklardan alınır; veri yoksa ilgili değer gösterilmez. Bu sayfa yatırım tavsiyesi değildir.</p>
       </div>
     </div>

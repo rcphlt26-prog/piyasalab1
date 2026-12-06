@@ -3,22 +3,19 @@
 import { Copy, Send } from "lucide-react";
 import { useState } from "react";
 
-const siteOrigin = "https://veriakis.com";
-
-export function ShareButtons({ title, url }: { title: string; url?: string }) {
+export function ShareButtons({ title, url }: { title: string; url: string }) {
   const [copied, setCopied] = useState(false);
-  const shareUrl = url ?? (typeof window !== "undefined" ? window.location.href : siteOrigin);
-  const encodedUrl = encodeURIComponent(shareUrl);
+  const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
   const links = [
     { label: "X", href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}` },
-    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${title} ${shareUrl}`)}` },
+    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}` },
     { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}` },
     { label: "Telegram", href: `https://t.me/share/url?url=${encodedUrl}&text=${encodedTitle}`, icon: Send },
   ];
 
   async function copyLink() {
-    await navigator.clipboard.writeText(shareUrl);
+    await navigator.clipboard.writeText(url);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   }
