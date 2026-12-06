@@ -1,10 +1,13 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
-  title: "Gizlilik Politikası ve Çerezler",
-  description: "VeriAkış'ın kişisel veri, çerez, Google AdSense reklamları ve KVKK kapsamındaki kullanıcı hakları politikası.",
-};
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Gizlilik Politikası ve Çerezler",
+    description: "Kişisel verilerin, çerezlerin, reklam teknolojilerinin ve KVKK kapsamındaki kullanıcı haklarının açıklaması.",
+    pathname: "/gizlilik-politikasi",
+  });
+}
 
 export default function PrivacyPolicyPage() {
   return (

@@ -1,12 +1,14 @@
-import type { Metadata } from "next";
 import { Calculator, Database, ShieldCheck, Activity } from "lucide-react";
 import { LegalPage } from "@/components/LegalPage";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
-  title: "Hakkımızda & Veri Metodolojisi",
-  description: "VeriAkış misyonu, hesaplama metodolojisi, veri kaynakları ve SPK/KVKK uyum ilkeleri.",
-  alternates: { canonical: "https://veriakis.com/hakkimizda-veri-metodolojisi" },
-};
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Hakkımızda ve Veri Metodolojisi",
+    description: "VeriAkış'ın yaklaşımını, hesaplama yöntemlerini, veri kaynaklarını ve yasal ilkelerini inceleyin.",
+    pathname: "/hakkimizda-veri-metodolojisi",
+  });
+}
 
 export default function AboutMethodologyPage() {
   return (

@@ -1,14 +1,20 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = { title: "Gizlilik Politikası", description: "VeriAkış gizlilik politikası ve veri işleme bilgilendirmesi." };
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Gizlilik Politikası",
+    description: "VeriAkış'ta kişisel verilerin işlenmesi, kullanıcı tercihleri ve gizlilik başvuruları hakkında bilgi.",
+    pathname: "/gizlilik",
+  });
+}
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Gizlilik Politikası" description="VeriAkış, hangi verilerin neden işlendiğini, hangi hizmet sağlayıcıların kullanıldığını ve kullanıcıların tercihlerini nasıl yönetebileceğini açıklar.">
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">1. Kapsam ve sorumlu iletişim</h2>
-        <p>Bu politika veri akis.com alan adı ve VeriAkış markasıyla sunulan web uygulaması için geçerlidir. Gizlilik, veri erişimi veya kaldırma talepleriniz için <a className="text-primary underline" href="mailto:rcphlt26@gmail.com">rcphlt26@gmail.com</a> adresinden iletişime geçebilirsiniz.</p>
+        <p>Bu politika veriakis.com alan adı ve VeriAkış markasıyla sunulan web uygulaması için geçerlidir. Gizlilik, veri erişimi veya kaldırma talepleriniz için <a className="text-primary underline" href="mailto:rcphlt26@gmail.com">rcphlt26@gmail.com</a> adresinden iletişime geçebilirsiniz.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">2. Hangi veriler işlenir?</h2>

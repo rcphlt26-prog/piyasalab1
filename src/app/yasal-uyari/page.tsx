@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = { title: "Yasal Uyarı", description: "VeriAkış finansal içerik ve veri kullanım uyarısı." };
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Yasal Uyarı",
+    description: "Finansal içeriklerin, piyasa verilerinin ve hesaplama araçlarının kullanım sınırları.",
+    pathname: "/yasal-uyari",
+  });
+}
 
 export default function LegalNoticePage() {
   return (

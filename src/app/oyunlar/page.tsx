@@ -1,30 +1,15 @@
-import type { Metadata } from "next";
 import { GamesSection } from "@/components/sections/GamesSection";
 import { SpkBanner } from "@/components/SpkBanner";
 import { Footer } from "@/components/Footer";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-const canonical = "https://veriakis.com/oyunlar";
-const title = "Finans Simülasyon Oyunları";
-const description = "VeriAkış finans oyunları ile piyasa senaryolarını test edin: pişmanlık ölçeri, hisse düellosu, risk profili ve portföy simülatörü.";
-
-export const metadata: Metadata = {
-  title,
-  description,
-  alternates: { canonical },
-  openGraph: {
-    title: `${title} | VeriAkış`,
-    description,
-    url: canonical,
-    type: "website",
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "VeriAkış Finans Oyunları" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${title} | VeriAkış`,
-    description,
-    images: ["/api/og"],
-  },
-};
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Finans Simülasyon Oyunları",
+    description: "Pişmanlık ölçeri, hisse düellosu, risk profili ve portföy simülatörüyle finans senaryolarını deneyin.",
+    pathname: "/oyunlar",
+  });
+}
 
 export default function GamesPage() {
   return (

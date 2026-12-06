@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
 import { PortfolioSection } from "@/components/sections/PortfolioSection";
 import { AuthSuccessToast } from "@/components/AuthSuccessToast";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
-  title: "Portföyüm",
-  description: "Kişisel portföyünüzü ve canlı performansınızı takip edin.",
-};
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Kişisel Portföy",
+    description: "Portföyünüzü ve gecikmeli fiyatlara dayalı performansını kişisel panelinizden takip edin.",
+    pathname: "/portfoy",
+    noindex: true,
+  });
+}
 
 export default async function PortfolioPage({ searchParams }: { searchParams: Promise<{ auth?: string }> }) {
   const params = await searchParams;

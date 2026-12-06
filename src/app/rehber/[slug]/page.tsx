@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen } from "lucide-react";
 import { Footer } from "@/components/Footer";
 import { guideArticles } from "@/data/guideArticles";
 import { AdSlot } from "@/components/AdSlot";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
 export function generateStaticParams() {
   return guideArticles.map(({ slug }) => ({ slug }));
@@ -13,13 +14,21 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const article = guideArticles.find((item) => item.slug === slug);
-  if (!article) return { title: "Rehber bulunamadı" };
-  return {
-    title: `${article.title} | Rehber`,
+  if (!article) {
+    return createSeoMetadata({
+      title: "Rehber Bulunamadı",
+      description: "Aradığınız finans rehberi bulunamadı.",
+      pathname: `/rehber/${encodeURIComponent(slug)}`,
+      type: "article",
+      noindex: true,
+    });
+  }
+  return createSeoMetadata({
+    title: article.title,
     description: article.description,
-    alternates: { canonical: `https://veriakis.com/rehber/${article.slug}` },
-    openGraph: { type: "article", title: article.title, description: article.description, url: `https://veriakis.com/rehber/${article.slug}`, siteName: "VeriAkış" },
-  };
+    pathname: `/rehber/${article.slug}`,
+    type: "article",
+  });
 }
 
 export default async function GuideArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -32,10 +41,12 @@ export default async function GuideArticlePage({ params }: { params: Promise<{ s
     "@type": "Article",
     headline: article.title,
     description: article.description,
-    author: { "@type": "Organization", name: "VeriAkış" },
+    author: { "@type": "Organization", name: "VeriAkış", url: "https://veriakis.com" },
     publisher: { "@type": "Organization", name: "VeriAkış" },
     mainEntityOfPage: `https://veriakis.com/rehber/${article.slug}`,
     inLanguage: "tr-TR",
+    datePublished: article.datePublished,
+    dateModified: article.dateModified,
   };
 
   return (

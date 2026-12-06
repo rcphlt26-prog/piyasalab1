@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/portfoy", "/ayarlar", "/admin", "/api/", "/auth/", "/profil"],
+        disallow: ["/api/", "/admin/"],
       },
     ],
     sitemap: "https://veriakis.com/sitemap.xml",

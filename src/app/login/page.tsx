@@ -1,5 +1,15 @@
 import Link from "next/link";
 import { AuthPanel } from "@/components/AuthPanel";
+import { createSeoMetadata } from "@/lib/seoMetadata";
+
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Hesabınıza Giriş Yapın",
+    description: "VeriAkış hesabınıza güvenli şekilde giriş yapın.",
+    pathname: "/login",
+    noindex: true,
+  });
+}
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams;

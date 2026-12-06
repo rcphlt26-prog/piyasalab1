@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = { title: "Çerez Politikası", description: "VeriAkış çerez ve benzeri teknolojiler hakkında bilgilendirme." };
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Çerez Politikası",
+    description: "VeriAkış'ın yerel depolama, reklam ve benzeri teknolojileri nasıl kullandığı hakkında bilgi.",
+    pathname: "/cerezler",
+  });
+}
 
 export default function CookiesPage() {
   return (

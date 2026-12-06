@@ -115,7 +115,16 @@ export default async function StockPage({ params }: { params: Promise<{ symbol: 
 
   const stock = isStockAsset(ticker);
   const category = stock && getMarketPriceMeta(market).currency === "TRY" ? "Borsa İstanbul" : stock ? "Hisse Senedi" : "Piyasa Varlığı";
-  const jsonLd = { "@context": "https://schema.org", "@type": "FinancialProduct", name: market?.label ?? entry?.name ?? ticker, tickerSymbol: ticker, category, url: `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}` };
+  const canonical = `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
+  const jsonLd = { "@context": "https://schema.org", "@type": "FinancialProduct", name: market?.label ?? entry?.name ?? ticker, tickerSymbol: ticker, category, url: canonical };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: "https://veriakis.com/" },
+      { "@type": "ListItem", position: 2, name: entry?.name ?? ticker, item: canonical },
+    ],
+  };
   const editorialContent = stock ? await getStockEditorialContent(ticker) : null;
   const [initialQuote, editorialData] = await Promise.all([
     getMarketQuote(ticker).catch((error) => {
@@ -135,6 +144,7 @@ export default async function StockPage({ params }: { params: Promise<{ symbol: 
   return (
     <main className="app-bg min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {stock ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} /> : null}
       <SpkBanner />
       {stock ? (
         <div className="mx-auto max-w-5xl px-4 pt-6">

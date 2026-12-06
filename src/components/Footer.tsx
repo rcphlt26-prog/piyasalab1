@@ -19,8 +19,8 @@ export function Footer() {
             </div>
             <p className="app-text-secondary max-w-xl text-sm leading-relaxed">
               Veri Akış (veriakis.com) kullanıcılarına gecikmeli piyasa verileri ve finansal analiz araçları sunar. VeriAkış; borsa, döviz, altın ve enflasyon verileriyle çalışan interaktif hesaplayıcılar, hisse karnesi,
-              yatırımcı forumu ve finansal oyunlar sunan bir bilgilendirme ve eğitim platformudur. Tüm hesaplamalar
-              tarayıcınızda çalışır.
+              yatırımcı forumu ve finansal oyunlar sunan bir bilgilendirme ve eğitim platformudur. Hesaplama girdilerinin
+              bir bölümü tarayıcıda işlenir; piyasa verileri ve bazı özellikler API ve Supabase üzerinden sağlanır.
             </p>
             <a
               href="mailto:rcphlt26@gmail.com"
@@ -32,24 +32,11 @@ export function Footer() {
 
           <div className="app-surface-2 app-border rounded-xl border p-4">
             <h3 className="app-text mb-2 text-sm font-semibold">Yasal Uyarı (SPK)</h3>
-            <div className="app-muted space-y-2 text-xs leading-relaxed">
-              <p>
-                Burada yer alan bilgiler, yorumlar, hesaplama araçları ve tahminler yatırım danışmanlığı kapsamında
-                değildir. Yatırım danışmanlığı hizmeti; yetkili aracı kurumlar, portföy yönetim şirketleri ve mevduat
-                kabul etmeyen bankalar tarafından, kişilerin risk ve getiri tercihleri dikkate alınarak, yalnızca kişiye
-                özel olarak sunulmaktadır.
-              </p>
-              <p>
-                Bu platformdaki içerikler genel niteliktedir ve kişisel mali durumunuz ile risk tercihlerinize uygun
-                olmayabilir. Yalnızca bu bilgilere dayanılarak alınan yatırım kararları beklentilerinize uygun sonuçlar
-                doğurmayabilir.
-              </p>
-              <p>
-                Geçmiş dönem getirileri ve tarihsel veriler gelecekteki performans için garanti oluşturmaz. Sermaye
-                piyasası araçlarına yapılan yatırımlar risk içerir; ana paranın tamamı veya bir kısmı kaybedilebilir.
-                Yatırım kararlarınızı vermeden önce yetkili bir yatırım danışmanına başvurmanız önerilir.
-              </p>
-            </div>
+            <p className="app-muted text-xs leading-relaxed">
+              İçerikler genel bilgilendirme amaçlıdır; yatırım danışmanlığı veya yatırım tavsiyesi değildir. Geçmiş
+              performans gelecekteki getiriyi garanti etmez.{" "}
+              <Link href="/sorumluluk-reddi" className="text-primary underline hover:no-underline">Yasal uyarı ve risk açıklamasının tamamını okuyun.</Link>
+            </p>
           </div>
         </div>
 

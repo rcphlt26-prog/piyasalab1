@@ -9,7 +9,7 @@ export function AboutSection() {
       <SectionTitle
         eyebrow="Hakkında"
         title="VeriAkış Nedir?"
-        description="Borsa, enflasyon ve reel getiri odaklı, tamamen tarayıcıda çalışan interaktif bir finansal okuryazarlık platformu."
+        description="Borsa, enflasyon ve reel getiri odaklı interaktif bir finansal okuryazarlık platformu."
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -17,10 +17,10 @@ export function AboutSection() {
           <h3 className="app-text mb-2 text-lg font-semibold">Platform</h3>
           <p className="app-text-secondary text-sm leading-7">
             VeriAkış; getiri hesaplama, enflasyondan arındırılmış reel kazanç analizi, alım gücü simülatörü, hisse
-            karnesi, halka arz tavan serisi, canlı piyasa akışı, topluluk forumu ve viral mini oyunları tek bir çatı
+            karnesi, halka arz tavan serisi, gecikmeli piyasa akışı, topluluk forumu ve finans oyunlarını tek bir çatı
             altında toplar. Amaç, karmaşık finansal kavramları herkes için anlaşılır, görsel ve eğlenceli hale
-            getirmektir. Tüm hesaplamalar cihazınızda çalışır; sunucu tarafında ağır işleme veya kişisel veri saklama
-            yoktur.
+            getirmektir. Hesaplama girdilerinin bir bölümü tarayıcıda işlenir; piyasa verileri ve bazı özellikler API ve
+            Supabase üzerinden sağlanır.
           </p>
         </div>
 

@@ -29,34 +29,14 @@ export const metadata: Metadata = {
     template: "%s | VeriAkış",
   },
   description:
-    "Veri Akış (veriakis.com) ile borsa, hisse senetleri, döviz ve piyasa verilerini canlı takip edin. Portföyünüzü ücretsiz yönetin.",
-  keywords: [
-    "veri akış", "veri akışı", "veriakis", "veriakis.com",     "Borsa takip", "gecikmeli piyasa verisi", "portföy yönetimi",
-  ],
+    "VeriAkış ile gecikmeli piyasa verilerini inceleyin, finansal hesaplayıcıları kullanın ve portföyünüzü takip edin.",
   authors: [{ name: "VeriAkış" }],
   creator: "VeriAkış",
   publisher: "VeriAkış",
-  alternates: { canonical: "./" },
   icons: {
     icon: "/gemini-svg.svg",
     shortcut: "/gemini-svg.svg",
     apple: "/gemini-svg.svg",
-  },
-  openGraph: {
-    title: "VeriAkış | BIST 100 ve Finans Analizi",
-    description:
-      "Gecikmeli BIST verileri, reel getiri araçları, finansal hesaplayıcılar ve topluluk forumu.",
-    type: "website",
-    locale: "tr_TR",
-    url: "https://veriakis.com",
-    siteName: "VeriAkış",
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "VeriAkış | Finans Merkezi" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "VeriAkış",
-    description: "Gecikmeli BIST verileri, portföy takibi, KAP bildirimleri ve finans araçları.",
-    images: ["/api/og"],
   },
   robots: {
     index: true,

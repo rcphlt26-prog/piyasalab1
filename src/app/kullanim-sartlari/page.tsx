@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = { title: "Kullanım Şartları", description: "VeriAkış kullanım şartları." };
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Kullanım Şartları",
+    description: "VeriAkış hizmetlerini kullanırken geçerli koşullar, finansal uyarılar ve kullanıcı sorumlulukları.",
+    pathname: "/kullanim-sartlari",
+  });
+}
 
 export default function TermsPage() {
   return (

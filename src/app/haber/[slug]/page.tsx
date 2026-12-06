@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Newspaper } from "lucide-react";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
 export const revalidate = 60;
 
@@ -29,11 +30,13 @@ async function getNews(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const news = await getNews(slug);
-  return {
-    title: news?.title ?? "Haber",
-    description: news?.summary ?? "Piyasa haberi ve ilgili şirketler.",
-    alternates: { canonical: `https://veriakis.com/haber/${encodeURIComponent(slug)}` },
-  };
+  return createSeoMetadata({
+    title: news?.title ?? "Haber Bulunamadı",
+    description: news?.summary ?? "Bu haber sayfası artık kullanılamıyor.",
+    pathname: `/haber/${encodeURIComponent(slug)}`,
+    type: "article",
+    noindex: !news,
+  });
 }
 
 export default async function NewsDetailPage({ params }: { params: Promise<{ slug: string }> }) {

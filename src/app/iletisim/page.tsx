@@ -1,26 +1,15 @@
-import type { Metadata } from "next";
 import { Mail, MessageSquare, ShieldCheck } from "lucide-react";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactForm } from "@/components/ContactForm";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
-  title: "İletişim",
-  description: "VeriAkış iletişim, gizlilik, telif ve içerik kaldırma başvuruları için resmi iletişim sayfası.",
-  alternates: { canonical: "https://veriakis.com/iletisim" },
-  openGraph: {
-    title: "İletişim | VeriAkış",
-    description: "VeriAkış ekibiyle iletişime geçin. Gizlilik, telif ve içerik kaldırma başvurularını bu sayfadan iletebilirsiniz.",
-    url: "https://veriakis.com/iletisim",
-    type: "website",
-    images: [{ url: "/api/og", width: 1200, height: 630, alt: "VeriAkış İletişim" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "İletişim | VeriAkış",
-    description: "VeriAkış ekibiyle iletişim ve başvuru formu.",
-    images: ["/api/og"],
-  },
-};
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "İletişim",
+    description: "Gizlilik, telif, içerik kaldırma, reklam ve genel sorularınız için VeriAkış ekibine ulaşın.",
+    pathname: "/iletisim",
+  });
+}
 
 export default function ContactPage() {
   return (

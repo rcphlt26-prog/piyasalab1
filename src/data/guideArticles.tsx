@@ -12,10 +12,12 @@ export type GuideArticle = {
   description: string;
   category: string;
   readingTime: string;
+  datePublished: string;
+  dateModified: string;
   content: ReactNode;
 };
 
-type GuideArticleDefinition = Omit<GuideArticle, "content"> & {
+type GuideArticleDefinition = Omit<GuideArticle, "content" | "datePublished" | "dateModified"> & {
   intro: string;
   sections: Array<{ heading: string; paragraphs: string[] }>;
   exampleTitle: string;
@@ -182,7 +184,7 @@ const definitions: GuideArticleDefinition[] = [
   {
     slug: "bist-100-ve-bist-30-endeksleri-nedir",
     title: "BIST 100 ve BIST 30 Endeksleri Nedir, Nasıl Hesaplanır?",
-    description: "Borsa İstanbul'un iki temel endeksinin kapsamını, hesaplama mantığını ve yatırımcının bu endeksleri nasıl okumasi gerektiğini öğrenin.",
+    description: "Borsa İstanbul'un iki temel endeksinin kapsamını, hesaplama mantığını ve yatırımcının bu endeksleri nasıl okuması gerektiğini öğrenin.",
     category: "Piyasa temelleri",
     readingTime: "9 dakika",
     intro: "Borsa İstanbul dendiğinde en çok duyulan iki gösterge BIST 100 ve BIST 30 endeksleridir. Pek çok yatırımcı bu endeksleri yalnızca günlük yüzde değişim olarak takip eder; ancak endeksin neyi temsil ettiğini bilmeden yapılan yorumlar eksik kalır. Endeks, tek bir şirketin değil belirli kriterlerle seçilen şirket sepetinin performansını gösterir. Bu yüzden piyasanın genel yönü, sektör dağılımı ve risk iştahı hakkında önemli sinyaller üretir. BIST 30 daha büyük ve likit şirketlerden oluşurken BIST 100 daha geniş bir kapsama sahiptir. Rehberin amacı, bu iki endeksi sadece ekrandaki rakamlar olarak değil, yatırım kararını destekleyen analitik araçlar olarak okumayı öğretmektir.",
@@ -583,5 +585,7 @@ export const guideArticles: GuideArticle[] = definitions.map((definition) => ({
   description: definition.description,
   category: definition.category,
   readingTime: definition.readingTime,
+  datePublished: "2026-10-18",
+  dateModified: "2026-10-18",
   content: renderArticle(definition),
 }));

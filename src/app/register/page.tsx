@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthPanel } from "@/components/AuthPanel";
+import { createSeoMetadata } from "@/lib/seoMetadata";
 
-export const metadata: Metadata = {
-  title: "Üye Ol",
-  description: "VeriAkış kişisel finans merkezine ücretsiz üye olun.",
-};
+export function generateMetadata() {
+  return createSeoMetadata({
+    title: "Ücretsiz Hesap Oluştur",
+    description: "VeriAkış'ta portföy, izleme listesi ve hesap özelliklerini kullanmak için üye olun.",
+    pathname: "/register",
+    noindex: true,
+  });
+}
 
 export default function RegisterPage() {
   return (
