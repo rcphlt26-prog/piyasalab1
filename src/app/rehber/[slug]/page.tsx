@@ -58,7 +58,7 @@ export default async function GuideArticlePage({ params }: { params: Promise<{ s
         }
       : undefined,
     publisher: { "@type": "Organization", name: "VeriAkış" },
-    mainEntityOfPage: `https://veriakis.com/rehber/${article.slug}`,
+    mainEntityOfPage: `https://www.veriakis.com/rehber/${article.slug}`,
     inLanguage: "tr-TR",
     datePublished: frontmatter.datePublished,
     dateModified: frontmatter.dateModified,

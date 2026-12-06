@@ -23,7 +23,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://veriakis.com"),
+  metadataBase: new URL("https://www.veriakis.com"),
   title: {
     default: "VeriAkış | Gecikmeli Piyasa Verileri ve Portföy Takibi",
     template: "%s | VeriAkış",
@@ -50,7 +50,7 @@ const webAppJsonLd = {
   name: "VeriAkış",
   applicationCategory: "FinanceApplication",
   operatingSystem: "Web",
-  url: "https://veriakis.com",
+  url: "https://www.veriakis.com",
   description:
     "Borsa İstanbul getiri hesaplama, enflasyon düzeltme, dolar bazlı reel kazanç ve topluluk sentiment araçları.",
   inLanguage: "tr-TR",
@@ -60,8 +60,8 @@ const organizationJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "VeriAkış",
-  url: "https://veriakis.com",
-  logo: "https://veriakis.com/gemini-svg.svg",
+  url: "https://www.veriakis.com",
+  logo: "https://www.veriakis.com/gemini-svg.svg",
   ...(editorialConfig.contactEmail ? { email: editorialConfig.contactEmail } : {}),
 };
 
@@ -70,7 +70,7 @@ const websiteJsonLd = {
   "@type": "WebSite",
   name: "Veri Akış",
   alternateName: ["VeriAkis", "veriakis.com", "Veri Akışı"],
-  url: "https://veriakis.com",
+  url: "https://www.veriakis.com",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

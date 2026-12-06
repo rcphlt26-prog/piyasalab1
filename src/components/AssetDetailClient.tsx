@@ -402,7 +402,7 @@ export function AssetDetailClient({
       <div className="space-y-3">
         <ShareButtons
           title={`${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar`}
-          url={`https://veriakis.com/${isStock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`}
+          url={`https://www.veriakis.com/${isStock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`}
         />
         <p className="app-muted text-xs leading-5">Fiyatlar gecikmeli olabilir. Temel oranlar Yahoo Finance kaynağından, finansal tablolar ve KAP bildirimleri kayıtlı kaynaklardan alınır; veri yoksa ilgili değer gösterilmez. Bu sayfa yatırım tavsiyesi değildir.</p>
       </div>

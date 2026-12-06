@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: { params: Promise<{ symbol: s
   const editorialContent = stock ? await getStockEditorialContent(ticker) : null;
   const publishableEditorialContent = hasPublishableStockContent(editorialContent) ? editorialContent : null;
   // Hisse olmayan varlıklar (döviz, emtia, kripto) için kanonik adres /varlik/ sayfasıdır.
-  const canonical = `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
+  const canonical = `https://www.veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
   const title = stock ? `${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar` : `${name} Gecikmeli Fiyatı ve Grafik`;
   const socialTitle = `${title} | VeriAkış`;
   const description = stock && publishableEditorialContent
@@ -115,13 +115,13 @@ export default async function StockPage({ params }: { params: Promise<{ symbol: 
 
   const stock = isStockAsset(ticker);
   const category = stock && getMarketPriceMeta(market).currency === "TRY" ? "Borsa İstanbul" : stock ? "Hisse Senedi" : "Piyasa Varlığı";
-  const canonical = `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
+  const canonical = `https://www.veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
   const jsonLd = { "@context": "https://schema.org", "@type": "FinancialProduct", name: market?.label ?? entry?.name ?? ticker, tickerSymbol: ticker, category, url: canonical };
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: "https://veriakis.com/" },
+      { "@type": "ListItem", position: 1, name: "Ana Sayfa", item: "https://www.veriakis.com/" },
       { "@type": "ListItem", position: 2, name: entry?.name ?? ticker, item: canonical },
     ],
   };

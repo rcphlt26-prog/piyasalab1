@@ -40,7 +40,7 @@ export async function GET() {
       cache: 'no-store',
       headers: {
         Accept: 'application/rss+xml, application/xml, text/xml',
-        'User-Agent': 'VeriAkisNewsBot/1.0 (+https://veriakis.com)',
+        'User-Agent': 'VeriAkisNewsBot/1.0 (+https://www.veriakis.com)',
       },
       signal: AbortSignal.timeout(10000),
     });

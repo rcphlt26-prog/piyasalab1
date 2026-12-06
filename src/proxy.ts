@@ -13,14 +13,6 @@ function copyCookies(source: NextResponse, target: NextResponse) {
 }
 
 export async function proxy(request: NextRequest) {
-  const requestHost = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? request.nextUrl.host;
-  const requestHostname = requestHost.split(",")[0].trim().replace(/:\d+$/, "").toLowerCase();
-  if (requestHostname === "www.veriakis.com") {
-    const canonicalUrl = request.nextUrl.clone();
-    canonicalUrl.hostname = "veriakis.com";
-    return NextResponse.redirect(canonicalUrl, 301);
-  }
-
   const authError = request.nextUrl.searchParams.get("error");
   const authErrorCode = request.nextUrl.searchParams.get("error_code");
   if (request.nextUrl.pathname === "/" && (authError === "access_denied" || authErrorCode === "otp_expired")) {

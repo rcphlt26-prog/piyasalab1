@@ -30,7 +30,7 @@ export function ShareCard({ title, subtitle, metrics, shareText, template = "get
 
   const xIntent = useMemo(() => {
     const text = encodeURIComponent(`${shareText} \n#VeriAkış`);
-    const url = encodeURIComponent("https://veriakis.com");
+    const url = encodeURIComponent("https://www.veriakis.com");
     return `https://twitter.com/intent/tweet?text=${text}&url=${url}`;
   }, [shareText]);
 

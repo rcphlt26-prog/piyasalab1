@@ -8,7 +8,7 @@ import { getStockEditorialContent, hasPublishableStockContent } from "@/lib/stoc
 export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 
-const BASE_URL = "https://veriakis.com";
+const BASE_URL = "https://www.veriakis.com";
 
 type SitemapEntry = {
   url: string;

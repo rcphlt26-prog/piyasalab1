@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://veriakis.com";
+export const SITE_URL = "https://www.veriakis.com";
 
 type SeoMetadataOptions = {
   title: string;

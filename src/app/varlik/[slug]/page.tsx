@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const name = stockByTicker.get(ticker)?.name ?? marketSymbolByCode.get(ticker)?.label ?? ticker;
   const stock = isStockAsset(ticker);
   // Hisseler /hisse/ adresinde kanonikleşir; diğer varlıklar kendi /varlik/ adresinde kalır.
-  const canonical = `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
+  const canonical = `https://www.veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}`;
   const title = stock ? `${ticker} Hisse Fiyatı, Grafik ve Finansal Tablolar` : `${name} Gecikmeli Fiyatı ve Grafik`;
   const socialTitle = `${title} | VeriAkış`;
   const description = stock
@@ -45,7 +45,7 @@ export default async function AssetPage({ params }: { params: Promise<{ slug: st
 
   const stock = isStockAsset(ticker);
   const category = stock && getMarketPriceMeta(market).currency === "TRY" ? "Borsa İstanbul" : stock ? "Hisse Senedi" : "Piyasa Varlığı";
-  const jsonLd = { "@context": "https://schema.org", "@type": "FinancialProduct", name: market?.label ?? entry?.name ?? ticker, tickerSymbol: ticker, category, url: `https://veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}` };
+  const jsonLd = { "@context": "https://schema.org", "@type": "FinancialProduct", name: market?.label ?? entry?.name ?? ticker, tickerSymbol: ticker, category, url: `https://www.veriakis.com/${stock ? "hisse" : "varlik"}/${encodeURIComponent(ticker)}` };
   let initialQuote = null;
   try {
     initialQuote = await getMarketQuote(ticker);

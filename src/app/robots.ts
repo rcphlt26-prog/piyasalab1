@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/admin/"],
       },
     ],
-    sitemap: "https://veriakis.com/sitemap.xml",
-    host: "https://veriakis.com",
+    sitemap: "https://www.veriakis.com/sitemap.xml",
+    host: "https://www.veriakis.com",
   };
 }
