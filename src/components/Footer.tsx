@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Mail } from "lucide-react";
+import { openAdsConsentSettings } from "@/components/AdSenseConsent";
 
 export function Footer() {
   return (
@@ -22,12 +23,9 @@ export function Footer() {
               yatırımcı forumu ve finansal oyunlar sunan bir bilgilendirme ve eğitim platformudur. Hesaplama girdilerinin
               bir bölümü tarayıcıda işlenir; piyasa verileri ve bazı özellikler API ve Supabase üzerinden sağlanır.
             </p>
-            <a
-              href="mailto:rcphlt26@gmail.com"
-              className="app-text-secondary mt-3 inline-flex items-center gap-2 text-sm hover:text-primary"
-            >
-              <Mail className="h-4 w-4" /> rcphlt26@gmail.com
-            </a>
+            <Link href="/iletisim" className="app-text-secondary mt-3 inline-flex items-center gap-2 text-sm hover:text-primary">
+              <Mail className="h-4 w-4" /> İletişim formu
+            </Link>
           </div>
 
           <div className="app-surface-2 app-border rounded-xl border p-4">
@@ -44,12 +42,16 @@ export function Footer() {
           <p className="app-muted">© 2024-{new Date().getFullYear()} VeriAkış. Tüm hakları saklıdır.</p>
           <nav aria-label="Yasal bağlantılar" className="flex flex-wrap justify-center gap-x-4 gap-y-2">
             <Link href="/gizlilik-politikasi" className="app-muted hover:text-primary">Gizlilik politikası</Link>
+            <Link href="/cerezler" className="app-muted hover:text-primary">Çerez politikası</Link>
             <Link href="/kullanim-kosullari" className="app-muted hover:text-primary">Kullanım koşulları</Link>
             <Link href="/sorumluluk-reddi" className="app-muted hover:text-primary">Sorumluluk reddi</Link>
             <Link href="/hakkimizda-veri-metodolojisi" className="app-muted hover:text-primary">Hakkımızda & veri metodolojisi</Link>
             <Link href="/rehber" className="app-muted hover:text-primary">Finans rehberleri</Link>
             <Link href="/oyunlar" className="app-muted hover:text-primary">Finans oyunları</Link>
             <Link href="/iletisim" className="app-muted hover:text-primary">İletişim</Link>
+            {process.env.NEXT_PUBLIC_ADSENSE_ENABLED === "true" ? (
+              <button type="button" onClick={openAdsConsentSettings} className="app-muted hover:text-primary">Çerez tercihleri</button>
+            ) : null}
           </nav>
         </div>
       </div>

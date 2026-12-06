@@ -11,10 +11,10 @@ export function generateMetadata() {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Gizlilik Politikası" description="VeriAkış, hangi verilerin neden işlendiğini, hangi hizmet sağlayıcıların kullanıldığını ve kullanıcıların tercihlerini nasıl yönetebileceğini açıklar.">
+    <LegalPage title="Gizlilik Politikası" description="VeriAkış, hangi verilerin neden işlendiğini, hangi hizmet sağlayıcıların kullanıldığını ve kullanıcıların tercihlerini nasıl yönetebileceğini açıklar." updatedAt="6 Aralık 2026">
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">1. Kapsam ve sorumlu iletişim</h2>
-        <p>Bu politika veriakis.com alan adı ve VeriAkış markasıyla sunulan web uygulaması için geçerlidir. Gizlilik, veri erişimi veya kaldırma talepleriniz için <a className="text-primary underline" href="mailto:rcphlt26@gmail.com">rcphlt26@gmail.com</a> adresinden iletişime geçebilirsiniz.</p>
+        <p>Bu politika veriakis.com alan adı ve VeriAkış markasıyla sunulan web uygulaması için geçerlidir. Gizlilik, veri erişimi veya kaldırma talepleriniz için <a className="text-primary underline" href="/iletisim">iletişim formunu</a> kullanabilirsiniz.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">2. Hangi veriler işlenir?</h2>
@@ -31,15 +31,15 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">4. Üçüncü taraf hizmetler</h2>
-        <p>Forum ve anonim izleme listesi özelliklerinde Supabase; piyasa verilerinde veri sağlayıcı servisleri; reklam etkinleştirildiğinde Google AdSense kullanılabilir. Bu sağlayıcılar kendi gizlilik politikalarına ve teknik çerezlerine sahip olabilir. VeriAkış, sağlayıcıların hizmet sürekliliğini veya veri doğruluğunu garanti etmez.</p>
+        <p>Forum ve anonim izleme listesi özelliklerinde Supabase; piyasa verilerinde veri sağlayıcı servisleri; reklam etkinleştirildiğinde Google AdSense kullanılabilir. Google ve reklam iş ortakları reklam sunumu ve ölçümü için çerezler, reklam kimlikleri veya benzeri çevrimiçi tanımlayıcılar kullanabilir. Bu sağlayıcılar kendi gizlilik politikalarına ve teknik çerezlerine sahip olabilir. VeriAkış, sağlayıcıların hizmet sürekliliğini veya veri doğruluğunu garanti etmez.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">5. Çerezler ve reklam tercihleri</h2>
-        <p>Gerekli yerel depolama teknolojileri temel tercihleri hatırlamak için kullanılır. Google AdSense etkinleştirildiğinde kişiselleştirilmiş reklamlar için çerez veya benzeri teknolojiler kullanılabilir. Reklam tercihlerinizi Google reklam ayarları ve tarayıcı ayarlarınızdan yönetebilirsiniz. Ayrıntılar için <a className="text-primary underline" href="/cerezler">Çerez Politikası</a> sayfasına bakın.</p>
+        <p>Gerekli yerel depolama teknolojileri temel tercihleri hatırlamak için kullanılır. Google AdSense etkinleştirildiğinde, tercih ve bölge ayarlarına bağlı olarak kişiselleştirilmiş ya da kişiselleştirilmemiş reklamlar gösterilebilir. Kişiselleştirilmiş reklamları <a className="text-primary underline" href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google Reklam Merkezinden</a> kapatabilir, tarayıcı ayarlarınızdan çerezleri silebilir veya engelleyebilirsiniz. Reklamlar etkinleştirilmişse tercih bandındaki “Reddet” seçeneği AdSense betiğinin yüklenmesini engeller; reklamlar etkin durumdayken alt kısımdaki “Çerez tercihleri” bağlantısından seçiminizi değiştirebilirsiniz. Ayrıntılar için <a className="text-primary underline" href="/cerezler">Çerez Politikası</a> sayfasına bakın.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">6. Saklama, güvenlik ve kullanıcı hakları</h2>
-        <p>Veriler, amaç için gerekli süre kadar veya yasal saklama yükümlülükleri devam ettiği sürece tutulur. Yetkisiz erişimi önlemek için makul teknik ve idari önlemler alınır; internet üzerindeki hiçbir aktarımın tamamen risksiz olduğu garanti edilemez. Erişim, düzeltme, silme, itiraz ve bilgi talebi için e-posta yoluyla başvurabilirsiniz.</p>
+        <p>Veriler, amaç için gerekli süre kadar veya yasal saklama yükümlülükleri devam ettiği sürece tutulur. Yetkisiz erişimi önlemek için makul teknik ve idari önlemler alınır; internet üzerindeki hiçbir aktarımın tamamen risksiz olduğu garanti edilemez. Erişim, düzeltme, silme, itiraz ve bilgi talebi için iletişim formunu kullanabilirsiniz.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">7. Politika değişiklikleri</h2>

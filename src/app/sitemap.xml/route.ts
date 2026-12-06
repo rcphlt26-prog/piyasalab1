@@ -50,7 +50,7 @@ export async function GET() {
   for (const article of guideArticles) {
     urls.push({
       url: `/rehber/${encodeURIComponent(article.slug)}`,
-      lastModified: article.dateModified,
+      lastModified: article.frontmatter.dateModified,
       changeFrequency: "monthly",
       priority: 0.7,
     });

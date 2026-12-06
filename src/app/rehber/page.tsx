@@ -26,8 +26,8 @@ export default function GuidesPage() {
             <article key={article.slug} className="app-surface app-border flex min-h-64 flex-col rounded-xl border p-5">
               <div className="mb-4 flex items-center justify-between"><BookOpen className="h-5 w-5 text-primary" /><span className="app-muted text-xs">{article.readingTime}</span></div>
               <p className="text-xs font-semibold text-primary">{article.category}</p>
-              <h2 className="app-text mt-2 text-xl font-semibold leading-snug">{article.title}</h2>
-              <p className="app-text-secondary mt-3 flex-1 text-sm leading-6">{article.description}</p>
+              <h2 className="app-text mt-2 text-xl font-semibold leading-snug">{article.frontmatter.title}</h2>
+              <p className="app-text-secondary mt-3 flex-1 text-sm leading-6">{article.frontmatter.description}</p>
               <Link href={`/rehber/${article.slug}`} className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Rehberi oku <ArrowUpRight className="h-4 w-4" /></Link>
             </article>
           ))}

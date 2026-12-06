@@ -1,6 +1,7 @@
 "use client";
 
 import { Code2, Database, LineChart } from "lucide-react";
+import Link from "next/link";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 
 export function AboutSection() {
@@ -37,8 +38,7 @@ export function AboutSection() {
       <div className="app-surface-2 app-border mt-4 rounded-2xl border p-4">
         <h3 className="app-text mb-2 text-lg font-semibold">İletişim</h3>
         <p className="app-text-secondary text-sm">
-          Görüş, öneri ve iş birliği için bize ulaşabilirsiniz:{" "}
-          <a href="mailto:rcphlt26@gmail.com" className="text-primary font-semibold underline">rcphlt26@gmail.com</a>
+          Görüş, öneri ve iş birliği için <Link href="/iletisim" className="text-primary font-semibold underline">iletişim formunu</Link> kullanabilirsiniz.
         </p>
       </div>
 

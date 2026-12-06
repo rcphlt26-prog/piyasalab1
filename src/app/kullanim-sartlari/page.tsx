@@ -11,7 +11,7 @@ export function generateMetadata() {
 
 export default function TermsPage() {
   return (
-    <LegalPage title="Kullanım Şartları" description="VeriAkış’ı kullanırken geçerli olan hizmet kapsamını, finansal uyarıları, kullanıcı sorumluluklarını ve içerik kurallarını açıklar.">
+    <LegalPage title="Kullanım Şartları" description="VeriAkış’ı kullanırken geçerli olan hizmet kapsamını, finansal uyarıları, kullanıcı sorumluluklarını ve içerik kurallarını açıklar." updatedAt="6 Aralık 2026">
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">1. Hizmetin kapsamı</h2>
         <p>VeriAkış; piyasa verileri, hesaplama araçları, finansal okuryazarlık içerikleri, forum ve eğitim amaçlı simülasyonlar sunar. Siteyi kullanarak bu şartları ve <a className="text-primary underline" href="/gizlilik">Gizlilik Politikası</a>’nı okuduğunuzu kabul edersiniz.</p>
@@ -42,7 +42,7 @@ export default function TermsPage() {
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">8. İletişim</h2>
-        <p>Şartlar, içerik kaldırma veya telif bildirimleri için <a className="text-primary underline" href="mailto:rcphlt26@gmail.com">rcphlt26@gmail.com</a> adresine ulaşabilirsiniz.</p>
+        <p>Şartlar, içerik kaldırma veya telif bildirimleri için <a className="text-primary underline" href="/iletisim">iletişim formunu</a> kullanabilirsiniz.</p>
       </section>
     </LegalPage>
   );

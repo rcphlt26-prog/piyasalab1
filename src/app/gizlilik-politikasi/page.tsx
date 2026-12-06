@@ -11,10 +11,10 @@ export function generateMetadata() {
 
 export default function PrivacyPolicyPage() {
   return (
-    <LegalPage title="Gizlilik Politikası" description="Hangi verilerin hangi amaçlarla işlendiğini, reklam ve ölçüm teknolojilerini ve kullanıcıların KVKK kapsamındaki başvuru yollarını açıklar.">
+    <LegalPage title="Gizlilik Politikası" description="Hangi verilerin hangi amaçlarla işlendiğini, reklam ve ölçüm teknolojilerini ve kullanıcıların KVKK kapsamındaki başvuru yollarını açıklar." updatedAt="6 Aralık 2026">
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">Veri sorumlusu ve kapsam</h2>
-        <p>Bu metin, veriakis.com alan adı üzerinden sunulan VeriAkış web hizmeti için hazırlanmıştır. Gizlilik talepleri ve kişisel verilerle ilgili başvurular <a className="text-primary underline" href="mailto:rcphlt26@gmail.com">rcphlt26@gmail.com</a> adresine iletilebilir. Bu bilgilendirme genel niteliktedir; hizmetin kullanılan özelliklerine ve yürürlükteki mevzuata göre güncellenebilir.</p>
+        <p>Bu metin, veriakis.com alan adı üzerinden sunulan VeriAkış web hizmeti için hazırlanmıştır. Gizlilik talepleri ve kişisel verilerle ilgili başvurular <a className="text-primary underline" href="/iletisim">iletişim formu</a> üzerinden iletilebilir. Bu bilgilendirme genel niteliktedir; hizmetin kullanılan özelliklerine ve yürürlükteki mevzuata göre güncellenebilir.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">İşlenebilecek bilgiler</h2>
@@ -22,8 +22,8 @@ export default function PrivacyPolicyPage() {
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">Çerezler ve Google AdSense</h2>
-        <p>Site, oturum ve güvenlik işlevleri için gerekli çerezler veya yerel depolama kullanabilir. Google AdSense etkinleştirildiğinde Google ve reklam iş ortakları, reklam sunmak, sıklığı sınırlamak, performansı ölçmek ve uygun olduğu durumlarda kişiselleştirme yapmak için çerezler veya benzeri teknolojiler kullanabilir. Bu teknolojiler ziyaret edilen sayfalar, tarayıcı tanımlayıcıları ve reklam etkileşimi gibi verileri işleyebilir; kullanılan tanımlayıcılar bölgeye, rıza tercihlerine ve Google yapılandırmasına göre değişebilir.</p>
-        <p>Google reklam ürünleri geçmişte DART çerezi adıyla anılan reklam teknolojilerini kullanmıştır. DART veya benzeri üçüncü taraf reklam çerezlerinin bu sitedeki kullanılabilirliği Google&apos;ın güncel ürünleri, bölgesel kuralları ve kullanıcı tercihleri tarafından belirlenir; VeriAkış belirli bir Google çerezinin her ziyaretçide çalışacağını garanti etmez. Kişiselleştirilmiş reklam tercihleri Google&apos;ın reklam ayarlarından, çerez tercihleri ise tarayıcı ayarlarından yönetilebilir. Üçüncü taraf sağlayıcıların kendi gizlilik açıklamaları da geçerlidir.</p>
+        <p>Site, oturum ve güvenlik işlevleri için gerekli çerezler veya yerel depolama kullanabilir. Google AdSense etkinleştirildiğinde Google ve reklam iş ortakları, reklam sunmak, sıklığı sınırlamak, performansı ölçmek ve uygun olduğu durumlarda kişiselleştirme yapmak için çerezler, reklam kimlikleri veya benzeri çevrimiçi tanımlayıcılar kullanabilir. Bu teknolojiler ziyaret edilen sayfalar ve reklam etkileşimi gibi verileri işleyebilir; kullanılan tanımlayıcılar bölgeye, rıza tercihlerine ve Google yapılandırmasına göre değişebilir.</p>
+        <p>Google reklam ürünleri geçmişte DART çerezi adıyla anılan reklam teknolojilerini kullanmıştır. DART veya benzeri üçüncü taraf reklam çerezlerinin bu sitedeki kullanılabilirliği Google&apos;ın güncel ürünleri, bölgesel kurallar ve kullanıcı tercihleri tarafından belirlenir; VeriAkış belirli bir Google çerezinin her ziyaretçide çalışacağını garanti etmez. Kişiselleştirilmiş reklamları <a className="text-primary underline" href="https://myadcenter.google.com/" target="_blank" rel="noopener noreferrer">Google Reklam Merkezinden</a> kapatabilir, reklam teknolojileri hakkında <a className="text-primary underline" href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google&apos;ın açıklamasını</a> inceleyebilirsiniz. Kişiselleştirmeyi kapatmak tüm reklamları durdurmayabilir. Reklamlar etkinleştirilmişse sitedeki “Reddet” tercihi AdSense betiğinin yüklenmesini engeller; tercihinizi reklamlar etkin durumdayken alt kısımdaki “Çerez tercihleri” bağlantısından değiştirebilirsiniz. Tarayıcı ayarlarından kayıtlı çerezleri ayrıca silebilir veya engelleyebilirsiniz. Üçüncü taraf sağlayıcıların kendi gizlilik açıklamaları da geçerlidir.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">Amaçlar, saklama ve hizmet sağlayıcılar</h2>
@@ -31,7 +31,7 @@ export default function PrivacyPolicyPage() {
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">KVKK kapsamındaki haklar</h2>
-        <p>6698 sayılı Kişisel Verilerin Korunması Kanunu çerçevesinde kullanıcılar, kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, amacını ve aktarım yapılan tarafları öğrenme, eksik veya yanlış verilerin düzeltilmesini isteme, şartları oluştuğunda silme veya yok etme talebinde bulunma ve kanuni koşullarda işleme itiraz etme haklarına sahiptir. Başvurularınızı kimliğinizi ve talebinizi açıklayarak <a className="text-primary underline" href="mailto:rcphlt26@gmail.com">rcphlt26@gmail.com</a> adresine gönderin. Başvuru, mevzuattaki süre ve usullere göre değerlendirilir.</p>
+        <p>6698 sayılı Kişisel Verilerin Korunması Kanunu çerçevesinde kullanıcılar, kişisel verilerinin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, amacını ve aktarım yapılan tarafları öğrenme, eksik veya yanlış verilerin düzeltilmesini isteme, şartları oluştuğunda silme veya yok etme talebinde bulunma ve kanuni koşullarda işleme itiraz etme haklarına sahiptir. Başvurularınızı kimliğinizi ve talebinizi açıklayarak <a className="text-primary underline" href="/iletisim">iletişim formu</a> üzerinden iletebilirsiniz. Başvuru, mevzuattaki süre ve usullere göre değerlendirilir.</p>
       </section>
       <section>
         <h2 className="app-text mb-2 text-xl font-semibold">Güvenlik ve değişiklikler</h2>

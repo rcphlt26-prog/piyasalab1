@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Space_Grotesk, Plus_Jakarta_Sans } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AdSenseConsent } from "@/components/AdSenseConsent";
+import { editorialConfig } from "@/lib/editorialConfig";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { MarketSidebar } from "@/components/MarketSidebar";
@@ -62,7 +62,7 @@ const organizationJsonLd = {
   name: "VeriAkış",
   url: "https://veriakis.com",
   logo: "https://veriakis.com/gemini-svg.svg",
-  email: "rcphlt26@gmail.com",
+  ...(editorialConfig.contactEmail ? { email: editorialConfig.contactEmail } : {}),
 };
 
 const websiteJsonLd = {
@@ -84,17 +84,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <MarketSidebar />
         <Analytics />
         <SpeedInsights />
-        {adsEnabled ? (
-          <>
-            <Script
-              id="adsense-loader"
-              async
-              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
-              crossOrigin="anonymous"
-            />
-            <AdSenseConsent client={adsenseClient} />
-          </>
-        ) : null}
+        <AdSenseConsent client={adsenseClient} enabled={adsEnabled} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />

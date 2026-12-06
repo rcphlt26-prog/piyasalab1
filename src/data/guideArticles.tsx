@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { editorialConfig } from "@/lib/editorialConfig";
 
 type ExampleTable = {
   columns: string[];
@@ -6,18 +7,31 @@ type ExampleTable = {
   note: string;
 };
 
-export type GuideArticle = {
-  slug: string;
+export type GuideSource = {
+  title: string;
+  url: string;
+};
+
+export type GuideFrontmatter = {
   title: string;
   description: string;
-  category: string;
-  readingTime: string;
+  author: string;
   datePublished: string;
   dateModified: string;
+  sources: GuideSource[];
+};
+
+export type GuideArticle = {
+  slug: string;
+  frontmatter: GuideFrontmatter;
+  category: string;
+  readingTime: string;
   content: ReactNode;
 };
 
-type GuideArticleDefinition = Omit<GuideArticle, "content" | "datePublished" | "dateModified"> & {
+type GuideArticleDefinition = Omit<GuideArticle, "content" | "frontmatter"> & {
+  title: string;
+  description: string;
   intro: string;
   sections: Array<{ heading: string; paragraphs: string[] }>;
   exampleTitle: string;
@@ -68,6 +82,9 @@ function renderArticle(definition: GuideArticleDefinition) {
         </section>
       ))}
       <h3 className={subHeading}>{definition.exampleTitle}</h3>
+      <p className="app-muted text-sm">
+        <strong>Varsayımsal örnek:</strong> Tablodaki değerler yöntemi açıklamak için kurgulanmıştır; gerçek şirket veya piyasa verisi değildir.
+      </p>
       {renderTable(definition.example)}
       <blockquote className="app-border my-5 border-l-4 pl-4 italic">
         Bu içerik bilgilendirme amaçlıdır, yatırım tavsiyesi değildir. Karar almadan önce kişisel risk profilinizi, vade beklentinizi ve resmi kaynakları birlikte değerlendirin.
@@ -579,13 +596,66 @@ const definitions: GuideArticleDefinition[] = [
 
 ];
 
-export const guideArticles: GuideArticle[] = definitions.map((definition) => ({
-  slug: definition.slug,
-  title: definition.title,
-  description: definition.description,
-  category: definition.category,
-  readingTime: definition.readingTime,
-  datePublished: "2026-10-18",
-  dateModified: "2026-10-18",
-  content: renderArticle(definition),
-}));
+const sourcesBySlug: Record<string, GuideSource[]> = {
+  "fk-ve-pddd-orani-nedir-ve-nasil-yorumlanir": [
+    { title: "Kamuyu Aydınlatma Platformu (KAP)", url: "https://www.kap.org.tr/" },
+    { title: "Borsa İstanbul", url: "https://www.borsaistanbul.com/" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+  "bilesik-getiri-nedir-uzun-vadeli-yatirimda-kar-topu-etkisi": [
+    { title: "Investor.gov – Compound Interest Calculator", url: "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+  "bist-100-ve-bist-30-endeksleri-nedir": [
+    { title: "Borsa İstanbul", url: "https://www.borsaistanbul.com/" },
+    { title: "Kamuyu Aydınlatma Platformu (KAP)", url: "https://www.kap.org.tr/" },
+  ],
+  "temettu-yatirimciligi-ve-temettu-verimi-hesaplama-rehberi": [
+    { title: "Kamuyu Aydınlatma Platformu (KAP)", url: "https://www.kap.org.tr/" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+  "enflasyon-karsisinda-reel-getiri-nasil-hesaplanir": [
+    { title: "TÜİK Veri Portalı", url: "https://data.tuik.gov.tr/" },
+    { title: "TCMB Elektronik Veri Dağıtım Sistemi", url: "https://evds2.tcmb.gov.tr/" },
+  ],
+  "portfoy-cesitlendirme-stratejileri-ve-risk-yonetimi": [
+    { title: "Investor.gov – Investor Education", url: "https://www.investor.gov/" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+  "kap-bildirimleri-nasil-okunur": [
+    { title: "Kamuyu Aydınlatma Platformu (KAP)", url: "https://www.kap.org.tr/" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+  "altin-ve-gumus-yatiriminda-ons-gram-ve-makas-mantigi": [
+    { title: "Borsa İstanbul", url: "https://www.borsaistanbul.com/" },
+    { title: "Türkiye Cumhuriyet Merkez Bankası", url: "https://www.tcmb.gov.tr/" },
+  ],
+  "bilanco-okuma-rehberi-donen-varlik-ozsermaye-net-borc": [
+    { title: "Kamuyu Aydınlatma Platformu (KAP)", url: "https://www.kap.org.tr/" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+  "yatirimci-psikolojisi-fomo-ve-panik-satisindan-korunma": [
+    { title: "Investor.gov – Investor Education", url: "https://www.investor.gov/" },
+    { title: "Sermaye Piyasası Kurulu (SPK)", url: "https://spk.gov.tr/" },
+  ],
+};
+
+export const guideArticles: GuideArticle[] = definitions.map((definition) => {
+  const sources = sourcesBySlug[definition.slug];
+  if (!sources) throw new Error(`Kaynak bilgisi tanımlanmamış rehber: ${definition.slug}`);
+
+  return {
+    slug: definition.slug,
+    frontmatter: {
+      title: definition.title,
+      description: definition.description,
+      author: editorialConfig.authorName,
+      datePublished: "2026-10-18",
+      dateModified: "2026-12-06",
+      sources,
+    },
+    category: definition.category,
+    readingTime: definition.readingTime,
+    content: renderArticle(definition),
+  };
+});

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { editorialConfig } from "@/lib/editorialConfig";
 
 type ContactPayload = {
   name?: string;
@@ -13,7 +14,7 @@ function buildMailto(payload: Required<ContactPayload>) {
   const body = encodeURIComponent(
     `Ad: ${payload.name}\nE-posta: ${payload.email}\nKonu: ${payload.subject}\n\nMesaj:\n${payload.message}`,
   );
-  return `mailto:rcphlt26@gmail.com?subject=${subject}&body=${body}`;
+  return `mailto:${editorialConfig.contactEmail}?subject=${subject}&body=${body}`;
 }
 
 export async function POST(request: Request) {
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
   const admin = getSupabaseAdminClient();
 
   if (!admin) {
+    if (!editorialConfig.contactEmail) {
+      return NextResponse.json({ error: "İletişim hizmeti şu anda kullanılamıyor." }, { status: 503 });
+    }
     return NextResponse.json({ ok: true, stored: false, fallbackMailto: buildMailto(payload) });
   }
 
@@ -50,6 +54,10 @@ export async function POST(request: Request) {
     });
 
   if (error) {
+    console.error("İletişim mesajı kaydedilemedi.", error);
+    if (!editorialConfig.contactEmail) {
+      return NextResponse.json({ error: "Mesaj kaydedilemedi ve e-posta yedeği yapılandırılmamış." }, { status: 503 });
+    }
     return NextResponse.json({ ok: true, stored: false, fallbackMailto: buildMailto(payload) });
   }
 

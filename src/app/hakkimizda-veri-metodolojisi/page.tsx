@@ -1,5 +1,6 @@
 import { Calculator, Database, ShieldCheck, Activity } from "lucide-react";
 import { LegalPage } from "@/components/LegalPage";
+import { editorialConfig } from "@/lib/editorialConfig";
 import { createSeoMetadata } from "@/lib/seoMetadata";
 
 export function generateMetadata() {
@@ -11,11 +12,15 @@ export function generateMetadata() {
 }
 
 export default function AboutMethodologyPage() {
+  const hasEditorialProfile = Boolean(
+    editorialConfig.authorName || editorialConfig.authorBio || editorialConfig.contactEmail,
+  );
+
   return (
     <LegalPage
       title="Hakkımızda & Veri Metodolojisi"
       description="VeriAkış'ın finansal okuryazarlık yaklaşımını, hesaplama formüllerini ve veri kaynaklarını şeffaflık ilkesiyle paylaşıyoruz."
-      updatedAt="18 Ekim 2026"
+      updatedAt="6 Aralık 2026"
     >
       <section className="space-y-4">
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-primary">
@@ -60,6 +65,22 @@ export default function AboutMethodologyPage() {
         </p>
       </section>
 
+      {hasEditorialProfile ? (
+        <section className="space-y-4">
+          <h2 className="app-text text-xl font-semibold">Ekip / Yazarlar</h2>
+          {editorialConfig.authorName ? <h3 className="app-text text-lg font-semibold">{editorialConfig.authorName}</h3> : null}
+          {editorialConfig.authorBio ? <p>{editorialConfig.authorBio}</p> : null}
+          {editorialConfig.contactEmail ? (
+            <p>
+              İletişim:{" "}
+              <a href={`mailto:${editorialConfig.contactEmail}`} className="text-primary underline">
+                {editorialConfig.contactEmail}
+              </a>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="space-y-4">
         <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)]/10 px-3 py-1 text-xs font-semibold text-primary">
           <Database className="h-3.5 w-3.5" />
@@ -75,6 +96,23 @@ export default function AboutMethodologyPage() {
           KAP ve finansal tablo verileri şirketlerin resmi açıklama takvimine bağlıdır. Yani tüm şirketler aynı gün veya aynı yoğunlukta veri
           üretmez. Bu farklılık, özellikle karşılaştırmalı analizlerde dönem uyumu kontrolünü gerekli kılar. VeriAkış, kullanıcıya bu farkı
           görünür kılmak için kaynak etiketi ve tarih bilgisi sunar.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="app-text text-xl font-semibold">Editoryal politika</h2>
+        <p>
+          Rehberler, finansal kavramları ve hesaplama yöntemlerini açıklamak amacıyla hazırlanır. Her rehberdeki kaynak bağlantıları,
+          okuyucunun resmi bildirimlere ve başvurulan eğitim materyallerine ulaşmasına yardımcı olur. Tablolardaki varsayımsal değerler
+          gerçek şirket veya piyasa verisi olarak sunulmaz.
+        </p>
+        <p>
+          İçerikler, kullanılan kaynaklar veya açıklanan yöntemler değiştiğinde gözden geçirilir. Rehberlerde yayın ve son güncelleme
+          tarihleri gösterilir; doğrulanan düzeltmeler yayın tarihini değil güncelleme tarihini değiştirir.
+        </p>
+        <p>
+          İçerik hataları ve düzeltme talepleri <a href="/iletisim" className="text-primary underline">iletişim formu</a> üzerinden
+          iletilebilir. Bildirimler incelenir; doğrulanan hata düzeltilir ve ilgili rehberin güncelleme tarihi yenilenir.
         </p>
       </section>
 

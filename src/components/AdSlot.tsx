@@ -28,7 +28,11 @@ export function AdSlot({ label, width, height, className = "" }: Props) {
     const sync = () => setConsent(hasAdsConsent());
     sync();
     window.addEventListener("veriakis-ads-consent-changed", sync);
-    return () => window.removeEventListener("veriakis-ads-consent-changed", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("veriakis-ads-consent-changed", sync);
+      window.removeEventListener("storage", sync);
+    };
   }, []);
 
   useEffect(() => {
